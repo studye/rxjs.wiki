@@ -9,7 +9,8 @@
 - Download Sample Code
 - The Reactive Way excerpt
 
-#### What’s Reactive? (박주희)
+#### [The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way-(%EB%B0%95%EC%A3%BC%ED%9D%AC))
+- What’s Reactive? 
 - Of Observers and Iterators
 - The Rx Pattern and the Observable
 - Creating Observables
