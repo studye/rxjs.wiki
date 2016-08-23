@@ -16,7 +16,7 @@
 - Creating Observables
 - Wrapping Up
 
-#### Deep in the Sequence (이현철)
+#### [Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence-(%EC%9D%B4%ED%98%84%EC%B2%A0))
 - Visualizing Observables
 - Basic Sequence Operators
 - Canceling Sequences
