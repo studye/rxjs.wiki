@@ -17,3 +17,4 @@ Javascript 의 비동기 처리 방식 3가지와 단점들.
   * It is easy to miss events if we start listening too late.
 
 ### 그리고 이러한 모든 문제를 해결해 줄 RxJS.
+### Observable은 Rx의 주요 data type.
