@@ -1,6 +1,6 @@
 #### [Preface (각자)](https://github.com/studye/rxjs/wiki/Preface)
 
-#### [1. The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way-(%EB%B0%95%EC%A3%BC%ED%9D%AC))
+#### [1. The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way)
 
 #### [2. Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence-(%EC%9D%B4%ED%98%84%EC%B2%A0))
 
