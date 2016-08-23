@@ -1,30 +1,8 @@
 #### Preface (각자)
-- New World, Old Methods
-- What Is Reactive Programming?
-- What is RxJS?
-- Who This Book Is For
-- What’s In This Book
-- Running the Code Examples
-- Resources
-- Download Sample Code
-- The Reactive Way excerpt
 
-#### [The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way-(%EB%B0%95%EC%A3%BC%ED%9D%AC))
-- What’s Reactive? 
-- Of Observers and Iterators
-- The Rx Pattern and the Observable
-- Creating Observables
-- Wrapping Up
+#### [1. The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way-(%EB%B0%95%EC%A3%BC%ED%9D%AC))
 
-#### [Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence-(%EC%9D%B4%ED%98%84%EC%B2%A0))
-- Visualizing Observables
-- Basic Sequence Operators
-- Canceling Sequences
-- Handling Errors
-- Making a Real-Time Earthquake Visualizer
-- Ideas for Improvements
-- Operator Rundown
-- Wrapping Up
+#### [2. Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence-(%EC%9D%B4%ED%98%84%EC%B2%A0))
 
 #### Building Concurrent Programs (김상욱)
 - Purity and the Observable Pipeline
