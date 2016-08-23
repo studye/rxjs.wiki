@@ -1,4 +1,4 @@
-#### Preface
+#### Preface (각자)
 - New World, Old Methods
 - What Is Reactive Programming?
 - What is RxJS?
@@ -9,13 +9,13 @@
 - Download Sample Code
 - The Reactive Way excerpt
 
-#### What’s Reactive?
+#### What’s Reactive? (박주희)
 - Of Observers and Iterators
 - The Rx Pattern and the Observable
 - Creating Observables
 - Wrapping Up
 
-#### Deep in the Sequence
+#### Deep in the Sequence (이현철)
 - Visualizing Observables
 - Basic Sequence Operators
 - Canceling Sequences
@@ -25,27 +25,27 @@
 - Operator Rundown
 - Wrapping Up
 
-#### Building Concurrent Programs
+#### Building Concurrent Programs (김상욱)
 - Purity and the Observable Pipeline
 - RxJS’s Subject Class excerpt
 - Spaceship Reactive!
 - Ideas for Improvements
 - Wrapping Up
 
-#### Building a Complete Web Application
+#### Building a Complete Web Application (윤종문)
 - Building a Real-Time Earthquake Dashboard
 - Adding a List of Earthquakes
 - Getting Real-Time Updates from Twitter
 - Ideas for Improvements
 - Wrapping Up
 
-#### Bending Time with Schedulers excerpt
+#### Bending Time with Schedulers excerpt (김지한)
 - Using Schedulers
 - Scheduling for Animations
 - Testing with Schedulers
 - Wrapping Up
 
-#### Reactive Web Applications with Cycle.js
+#### Reactive Web Applications with Cycle.js (김병관)
 - Cycle.js
 - Installing Cycle.js
 - Our Project: Wikipedia Search
@@ -53,3 +53,9 @@
 - Creating Reusable Widgets
 - Ideas for Improvements
 - Wrapping Up
+
+#### Article 1 (손찬욱)
+
+#### Article 2 (송효종)
+
+#### Article 3 (현성식)
