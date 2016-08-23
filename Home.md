@@ -2,7 +2,7 @@
 
 #### [1. The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way)
 
-#### [2. Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence-(%EC%9D%B4%ED%98%84%EC%B2%A0))
+#### [2. Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence)
 
 #### [3. Building Concurrent Programs (김상욱)]()
 
