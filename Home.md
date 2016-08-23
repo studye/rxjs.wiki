@@ -9,6 +9,10 @@
 - Download Sample Code
 - The Reactive Way excerpt
 
+#### Article 1 (손찬욱)
+
+#### Article 2 (현성식)
+
 #### What’s Reactive? (박주희)
 - Of Observers and Iterators
 - The Rx Pattern and the Observable
@@ -54,8 +58,4 @@
 - Ideas for Improvements
 - Wrapping Up
 
-#### Article 1 (손찬욱)
-
-#### Article 2 (송효종)
-
-#### Article 3 (현성식)
+#### Article 3 (송효종)
