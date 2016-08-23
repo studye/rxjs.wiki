@@ -7,6 +7,7 @@ Javascript 의 비동기 처리 방식 3가지와 단점들.
   * Callbacks can run more than once.
   * Callbacks change error semantics.
   * Concurrency gets increasingly complicated.
+    * 개인적으로 가장 큰 단점 같음. ( 위에 3개는 그냥 그냥 )
 2. Promises
   * They only ever yield a single value.
 3. Event Emitters
