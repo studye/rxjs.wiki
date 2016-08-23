@@ -1,6 +1,7 @@
-어쩌구 저쩌구...
+어쩌구 저쩌구 내용 나오고...
 
 Javascript 의 비동기 처리 방식 3가지와 단점들.  
+> 아래 단점에 대해서 각자 생각하는 바가 있으면 적어주면 좋을 듯.
 
 1. Callback Functions
   * Callback hell.
