@@ -1,16 +1,16 @@
 #### [Preface (각자)](https://github.com/studye/rxjs/wiki/Preface)
 
-#### [1. The Reactive Way (박주희)](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way)
+#### [1. The Reactive Way (박주희) - 08.29](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way)
 
-#### [2. Deep in the Sequence (이현철)](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence)
+#### [2. Deep in the Sequence (김상욱) - 09.05](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence)
 
-#### [3. Building Concurrent Programs (김상욱)]()
+#### [3. Building Concurrent Programs (이현철) - 09.05]()
 
-#### [4. Building a Complete Web Application (윤종문)]()
+#### [4. Building a Complete Web Application (윤종문) - 09.12]()
 
-#### [5. Bending Time with Schedulers excerpt (김지한)]()
+#### [5. Bending Time with Schedulers excerpt (김지한) - 09.12]()
 
-#### [6. Reactive Web Applications with Cycle.js (김병관)]()
+#### [6. Reactive Web Applications with Cycle.js (김병관) - 09.26]()
 
 #### [7. Article 1 (손찬욱)]()
 
