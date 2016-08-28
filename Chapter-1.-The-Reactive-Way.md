@@ -305,3 +305,6 @@ fs.readdir('/Users/sergi', function(err, items) {
 * 이벤트 스트림을 쿼리한다는 발상이 재밌음. `debounce` 같은 operator 가 나오는 점은 훌륭.
 * external state 로 선언될 걸 Rx가 관리해줘서 코드를 죽죽 순서대로 쓸 수 있어서 편함. cleanup을 다 지원해줘서 편함. event로 immutable filter? 만드는 것도 맘에 듦
 * 아직 책에서 찬사하는 것 만큼 좋은지는 모르겠... 좀 엮어서 써봐야 알 듯..
+
+# Read more
+https://github.com/Reactive-Extensions/RxJS/tree/master/doc/api
