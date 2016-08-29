@@ -62,7 +62,6 @@ Rx.Observable.fromEvent(document, 'click')
 값이 실시간으로 발생하는거 빼면 똑같지 않나고 하네요. 그런가요...
 
 Observable 은 이렇게 이벤트를 single isolated 가 아닌 sequence or stream 으로 다룰 수 있도록 해준다고 합니다. 
-external state를 포함하는 새로운 scope를 만드는 것처럼 느껴지네요.
 
 # Observer Pattern + Iterator = Rx Pattern
 
@@ -307,4 +306,5 @@ fs.readdir('/Users/sergi', function(err, items) {
 * 아직 책에서 찬사하는 것 만큼 좋은지는 모르겠... 좀 엮어서 써봐야 알 듯..
 
 # Read more
-https://github.com/Reactive-Extensions/RxJS/tree/master/doc/api
+* http://reactivex.io/documentation/observable.html < docs 메뉴
+* http://rxmarbles.com/
