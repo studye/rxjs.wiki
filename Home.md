@@ -12,7 +12,7 @@
 
 #### [6. Reactive Web Applications with Cycle.js (김병관) - 09.26]()
 
-#### [7. Article 1 (손찬욱)]()
+#### [7. RxJS를 디버깅하는 다양한 방법 (손찬욱)]()
 
 #### [8. Article 2 (현성식)]()
 
