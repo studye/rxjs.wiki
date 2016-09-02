@@ -99,12 +99,26 @@ stringArray // represents an array of 1,000 strings
   }); 
 ```
 ❶ 입력된 문자열을 순회하며 대문자로 된 새로운 문자열을 생성한다.
+
 ❷ 대문자 문자열을 순회하며 1000 길이의 배열을 새롭게 만든다.
+
 ❸ 필터링된 문자열을 순회하며 콘솔에 결과를 출력한다.
-Iterate through the filtered array and log each result to the console. 
 
 이 문자열 코드를 Observable로 구현하면 아래와 같다. 
 ```
-
+stringObservable // represents an observable emitting 1,000 strings 
+  .map(function(str) { 
+    return str.toUpperCase();❶
+  }) 
+  .filter(function(str) {
+  ❷ return /^[A-Z]+$/.test(str); 
+  }) 
+  .subscribe(function(str) { 
+  ❸ console.log(str); 
+  });
 ```
- 
+❶ Create an uppercase function that will be applied to each item of the Observable and return an Observable that will emit these new items, whenever an Observer subscribes to it. 
+
+❷ Compose a filter function with the previous uppercase function, and return an Observable that will emit the new items, uppercased and filtered, but only when an Observable is subscribed to it.
+
+ ❸ Trigger the Observable to emit items, going through all of them only once and applying the transformations we defined once per item.
