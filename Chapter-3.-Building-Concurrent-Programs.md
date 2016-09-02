@@ -51,9 +51,60 @@ Subscriber 2 - evenTicks: 4 so far
 Subscriber 1 - evenTicks: 4 so far 
 Subscriber 2 - evenTicks: 4 so far
 ```
-전역 변수를 여러 subscriber에서 공유하는 것은 이렇게 오류의 가능성이 높아지고, 
-오류를 감지하기도 어렵게 만든다. pipeline 안에 가급적이면 많은 정보를 encapsulate 해야한다.
+전역 변수를 여러 subscriber에서 공유하는 것은 이렇게 오류의 가능성이 높이고 오류를 감지하기도 어렵게 만든다. pipeline 안에 가급적이면 많은 정보를 encapsulate 해야한다.
 다음 코드를 보자.
+```
+function updateDistance(acc, i) { 
+  if (i % 2 === 0) { 
+    acc += 1; 
+  } 
+  return acc; 
+}
+
+var ticksObservable = Rx.Observable 
+  .interval(1000) 
+  .scan(updateDistance, 0);
+
+ticksObservable.subscribe(function(evenTicks) { 
+  console.log('Subscriber 1 - evenTicks: ' + evenTicks + ' so far'); 
+});
+
+ticksObservable.subscribe(function(evenTicks) { 
+  console.log('Subscriber 2 - evenTicks: ' + evenTicks + ' so far'); 
+});
+```
+```
+Subscriber 1 - evenTicks: 1 so far
+Subscriber 2 - evenTicks: 1 so far 
+Subscriber 1 - evenTicks: 1 so far 
+Subscriber 2 - evenTicks: 1 so far 
+Subscriber 1 - evenTicks: 2 so far 
+Subscriber 2 - evenTicks: 2 so far 
+Subscriber 1 - evenTicks: 2 so far 
+Subscriber 2 - evenTicks: 2 so far
+```
+누적 `updateDistance` 안으로 count를 넘겨서 사용함으로써 전역변수에 의존하지 않게 구현함.
+
+### Pipelines Are Efficient ###
+chaining 된다는 점에서 Observables 과 arrays은 유사해 보이지만 큰 차이가 있음. array는 모든 연산 이후에 새로운 array를 만드는 반면 observable pipeline을 사용하면 모든 연산을 한꺼번에 적용한다? 
+```
+stringArray // represents an array of 1,000 strings 
+  .map(function(str) { 
+❶   return str.toUpperCase();
+  }) 
+  .filter(function(str) {
+❷   return /^[A-Z]+$/.test(str); }) 
+  .forEach(function(str) {
+❸   console.log(str);
+  }); 
+```
+❶ 입력된 문자열을 순회하며 대문자로 된 새로운 문자열을 생성한다.
+❷ 대문자 문자열을 순회하며 1000 길이의 배열을 새롭게 만든다.
+❸ 필터링된 문자열을 순회하며 콘솔에 결과를 출력한다.
+Iterate through the filtered array and log each result to the console. 
+
+이 문자열 코드를 Observable로 구현하면 아래와 같다. 
 ```
 
 ```
+ 
