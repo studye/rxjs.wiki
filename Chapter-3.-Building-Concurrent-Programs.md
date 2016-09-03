@@ -1,10 +1,10 @@
 
 ## Purity and the Observable Pipeline ##
 * Observable Pipeline
-  - 연속된 observable operator의 조합
-  - 각 operator는 observable를 입력받아 observable을 반환
-  - 구현하다보면 전역변수를 쓰고 싶은 유혹이 많은데, 잘 참아야 함
-  - 각 operator는 pure function 이어야 함
+  - 연속된 observable operator의 조합이다.
+  - 각 operator는 observable를 입력받아 observable을 반환한다.
+  - 구현하다보면 전역변수를 쓰고 싶은 유혹이 많은데, 잘 참아야 한다.
+  - 각 operator는 pure function 이어야 한다.
 
 ```
 Rx.Observable 
@@ -14,7 +14,7 @@ Rx.Observable
 ```
 
 * Pure functions
-  - input이 같을 때, 항상 똑같은 output을 반환하는 함수
+  - input이 같을 때, 항상 똑같은 output을 반환하는 함수를 뜻한다.
 
 ## Avoiding External State ##
 ```
