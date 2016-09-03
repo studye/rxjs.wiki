@@ -165,3 +165,92 @@ setTimeout(function() {
 }, 1000);
 
 ```
+
+결과는
+```
+onNext: Our message #1
+onNext: Our message #2 
+onNext: Interval message #0 
+onNext: Interval message #1 
+onNext: Interval message #2 
+onCompleted
+```
+
+Subject 클래스는 다른 구체화된 클래스들의 베이스 클레스를 제공한다.; AsyncSubject, ReplaySubject, and BehaviorSubject.
+
+### AsyncSubject   ###
+AsyncSubject는 시퀀스가 완료된 경우에 마지막 값만을 반환한다. 이 값은 캐싱되어, 이후에 subscribe하는 모든 Observer에 즉각 값을 반환한다. Ajax 통신과 같이 단순 값을 반환하는 경우에 유용하다.
+
+```
+var delayedRange = Rx.Observable.range(0, 5).delay(1000); 
+var subject = new Rx.AsyncSubject();
+
+delayedRange.subscribe(subject);
+
+subject.subscribe( 
+  function onNext(item) { console.log('Value:', item); }, 
+  function onError(err) { console.log('Error:', err); }, 
+  function onCompleted() { console.log('Completed.'); } 
+);
+```
+
+실행한지 1초 후에 delayedRange는 0 ~ 4에 해당하는 값을 emit 한다. 그 다음에 AsyncSubject를 만들어 delayedRange에 subscribe한다. 결과는 다음과 같다.
+
+```
+Value: 4
+Completed
+```
+
+다른 예시를 보자. 
+```
+function getProducts(url) { 
+  var subject;
+  return Rx.Observable.create(function(observer) { ❶
+    if (!subject) { 
+      subject = new Rx.AsyncSubject(); 
+      Rx.DOM.get(url).subscribe(subject); ❷
+    } return subject.subscribe(observer); ❸
+  }); 
+}
+
+var products = getProducts('/products');❹ // Will trigger request and receive the response when read 
+products.subscribe(❺ 
+  function onNext(result) { console.log('Result 1:', result.response); },  
+  function onError(error) { console.log('ERROR', error); } 
+);
+
+// Will receive the result immediately because it's cached 
+setTimeout(function() {❻ 
+  products.subscribe( function onNext(result) { console.log('Result 2:', result.response); }, function onError(error) { console.log('ERROR', error); } ); }, 5000);
+```
+
+❶ getProducts returns an Observable sequence. We create it here. 
+❷ If we haven’t created an AsyncSubject yet, we create it and subscribe it to the Observable that Rx.DOM.Request.get(url) returns. 
+❸ We subscribe the Observer to the AsyncSubject. Every time an Observer subscribes to the Observable, it will actually be subscribed to the AsyncSubject, which is acting as a proxy between the Observable retrieving the URL and the Observers. 
+❹ We create the Observable that retrieves the URL "products" and store it in the products variable. 
+❺ This is the first subscription and will kick off the URL retrieval and log the results when the URL is retrieved. 
+❻ This is the second subscription, which runs five seconds after the first one. Since at that time the URL has already been retrieved, there’s no need for another network request. It will receive the result of the request immediately because it is already stored in the AsyncSubject subject.
+
+여기서 주의할 접은 AsyncSubject는 마지막 값을 캐싱하기 때문에, 이후에 요청되는 값은 추가적인 네트워크 사용없이 사용이 가능하다.
+
+
+### BehaviorSubject ###
+
+```
+var subject = new Rx.BehaviorSubject('Waiting for content');
+subject.subscribe( function(result) { 
+  document.body.textContent = result.response || result; 
+}, function(err) { 
+  document.body.textContent = 'There was an error retrieving content'; 
+} );
+
+Rx.DOM.get('/remote/content').subscribe(subject);
+```
+
+### ReplaySubject  ###
+
+```
+```
+
+```
+```
