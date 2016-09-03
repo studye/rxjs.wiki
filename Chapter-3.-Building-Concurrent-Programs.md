@@ -1,6 +1,4 @@
 
- - encapsulating all your logic and state inside the Observables themselves
-
 ## Purity and the Observable Pipeline ##
 * Observable Pipeline
   - 연속된 observable operator의 조합
@@ -85,7 +83,7 @@ Subscriber 2 - evenTicks: 2 so far
 ```
 * 누적 `updateDistance` 안으로 count를 넘겨서 사용함으로써 전역변수에 의존하지 않게 구현했다.
 
-### Pipelines Are Efficient ###
+## Pipelines Are Efficient ##
 * chaining 된다는 점에서 Observables 과 arrays은 유사해 보이지만 큰 차이가 있다. 
 * array는 모든 연산 이후에 새로운 array를 만들고 다음 연산에서 그 array를 다시 traverse한다. 
 * 반면 observable pipeline을 사용하면 모든 연산을 한꺼번에 적용한다. 즉, Observable을 사용한 chaining은 한번한 traverse 된다.
@@ -141,7 +139,7 @@ stringObservable // represents an observable emitting 1,000 strings
   });
 ```
 
-### RxJS’s Subject Class  ###
+## RxJS’s Subject Class  ##
 * `Subject`는 Observer 와 Observable 이 동시에 될 수 있는 클래스. 
 * Observable에 subscribe할 수 있고, 다른 Observer들이 subscribe하는 대상이 될 수도 있다.
 
@@ -181,7 +179,7 @@ onCompleted
 * `Subject` 클래스는 다른 구체화된 클래스들의 베이스 클레스를 제공한다.
 * `AsyncSubject`, `ReplaySubject`, and `BehaviorSubject`.
 
-### AsyncSubject   ###
+## AsyncSubject   ##
 *`AsyncSubject`는 시퀀스가 완료된 경우에 마지막 값만을 반환한다. 
 * 이 값은 캐싱되어, 이후에 subscribe하는 모든 Observer에 즉각 값을 반환한다. 
 * Ajax 통신과 같이 단순 값을 반환하는 경우에 유용하다.
@@ -234,22 +232,22 @@ setTimeout(function() {❻
 }, 5000);
 ```
 
-❶ getProducts returns an Observable sequence. We create it here. 
+❶ getProducts 는 Observable 시퀀스를 생성하여 반환한다.
 
-❷ If we haven’t created an AsyncSubject yet, we create it and subscribe it to the Observable that Rx.DOM.Request.get(url) returns. 
+❷ `AsyncSubject` 가 아직 생성 전이면 생성하고, Rx.DOM.Request.get(url) 이 반환하는 Observable에 subscribe한다.
 
-❸ We subscribe the Observer to the AsyncSubject. Every time an Observer subscribes to the Observable, it will actually be subscribed to the AsyncSubject, which is acting as a proxy between the Observable retrieving the URL and the Observers. 
+❸ Observer 를 `AsyncSubject`에 subscribe 시킨다. `AsyncSubject`은 URL에서 정보를 가져오는 Observable과 자신에 등록된 Observers를 연결해주는 프록시 역할을 한다. 
 
-❹ We create the Observable that retrieves the URL "products" and store it in the products variable. 
+❹ "/products" 에서 정보를 가져와서 Obserable을 행성하고 `products` 변수에 할당한다.
 
-❺ This is the first subscription and will kick off the URL retrieval and log the results when the URL is retrieved. 
+❺ 이 첫번째 subscription 이 URL 요청을 시작할 것이고, URL에서 정보가 도착되면 console을 찍을 것이다.
 
-❻ This is the second subscription, which runs five seconds after the first one. Since at that time the URL has already been retrieved, there’s no need for another network request. It will receive the result of the request immediately because it is already stored in the AsyncSubject subject.
+❻ 이 두번째 subscription 은, 첫번째 요청이 완료된 다음에 실행되어 캐싱되어 추가적인 URL 요청 없이 있는 첫번재 요청의 응답을 바로 활용할 것이다.
 
-여기서 주의할 접은 `AsyncSubject`는 마지막 값을 캐싱하기 때문에, 이후에 요청되는 값은 추가적인 네트워크 사용없이 사용이 가능하다.
+* 여기서 주목할 점은 `AsyncSubject`는 마지막 값을 캐싱하기 때문에, 이후에 요청되는 값은 추가적인 네트워크 사용없이 사용이 가능하다.
 
 
-### BehaviorSubject ###
+## BehaviorSubject ##
 * Observer 가 `BehaviorSubject`에 subscribe 하게 되면, 가장 나중에 emit된 값을 받고 이어서 그 다음 값들을 받아온다.
 * `BehaviorSubject`는 반드시 초기값이 있어야 한다. Constructor에 초기값을 정의한다.
 * 예를 들어, 우리가 원격의 파일을 받아서 HTML에 쓰고자 할 때, 원격의 리소스가 도착하기 전에 placeholder text를 표시하고 싶다고 하자. 이럴 때 `BehaviorSubject`를 사용할 수 있다.
@@ -264,7 +262,7 @@ subject.subscribe( function(result) {
 Rx.DOM.get('/remote/content').subscribe(subject);
 ```
 
-### ReplaySubject  ###
+## ReplaySubject  ##
 * `ReplaySubject`는 입력받는 값을 캐싱하고, 나중에 추가되는 Observer에 다시 emit을 한다.
 * `ASyngSubject`와는 다르게 모든 작업이 완료되어야 이 값을 받을 수 있는 건 아니다.
 ![default](https://cloud.githubusercontent.com/assets/877691/18224001/db596e14-7202-11e6-9663-242f83cad600.PNG)
@@ -309,5 +307,5 @@ setTimeout(function() {
 * `Subject`들은 매우 강력한 기능을 내포하고 있어서 많은 시간을 아껴준다. 캐싱이나 반복이 매우 쉬워진다.
 
 
-### Spaceship Reactive! ###
+## Spaceship Reactive! ##
 ![2](https://cloud.githubusercontent.com/assets/877691/18224003/e6820b20-7202-11e6-8ce7-77bfdc71e4ea.PNG)
