@@ -86,7 +86,7 @@ Subscriber 2 - evenTicks: 2 so far
 누적 `updateDistance` 안으로 count를 넘겨서 사용함으로써 전역변수에 의존하지 않게 구현함.
 
 ### Pipelines Are Efficient ###
-chaining 된다는 점에서 Observables 과 arrays은 유사해 보이지만 큰 차이가 있음. array는 모든 연산 이후에 새로운 array를 만드는 반면 observable pipeline을 사용하면 모든 연산을 한꺼번에 적용한다? 
+chaining 된다는 점에서 Observables 과 arrays은 유사해 보이지만 큰 차이가 있음. array는 모든 연산 이후에 새로운 array를 만들고 다음 연산에서 그 array를 다시 traverse한다. 반면 observable pipeline을 사용하면 모든 연산을 한꺼번에 적용한다. 즉, Observable을 사용한 chaining은 한번한 traverse 된다.
 ```
 stringArray // represents an array of 1,000 strings 
   .map(function(str) { 
@@ -104,11 +104,11 @@ stringArray // represents an array of 1,000 strings
 
 ❸ 필터링된 문자열을 순회하며 콘솔에 결과를 출력한다.
 
-이 문자열 코드를 Observable로 구현하면 아래와 같다. 
+위 코드를 Observable로 구현하면 아래와 같다. 
 ```
 stringObservable // represents an observable emitting 1,000 strings 
   .map(function(str) { 
-    return str.toUpperCase();❶
+  ❶ return str.toUpperCase();
   }) 
   .filter(function(str) {
   ❷ return /^[A-Z]+$/.test(str); 
@@ -117,8 +117,51 @@ stringObservable // represents an observable emitting 1,000 strings
   ❸ console.log(str); 
   });
 ```
-❶ Create an uppercase function that will be applied to each item of the Observable and return an Observable that will emit these new items, whenever an Observer subscribes to it. 
+❶ 대문자 변환 함수를 생성하고, 이 함수를 적용할 Observable을 반환한다. 실제 적용은 subscribe에 의해 실행된다.
 
-❷ Compose a filter function with the previous uppercase function, and return an Observable that will emit the new items, uppercased and filtered, but only when an Observable is subscribed to it.
+❷ 대문자만 걸러내는 필터 함수를 생성하고 , 이 함수를 적용할 Observable을 반환한다. 실제 적용은 subscribe에 의해 실행된다.
 
- ❸ Trigger the Observable to emit items, going through all of them only once and applying the transformations we defined once per item.
+❸ Observable에 데이터를 꺼내 먼저 정의한 함수들에 차례로 적용한다.
+
+
+아래와 같이 `take`를 사용하면, 몇 번째 문자까지 순회할지 지정할 수 있다. 여기서 중요한 점은 전체를 순회하지 않고 첫 5 문자에 대해서만 순회를 한다는 점이다. (= 효율적이다, = lazy evaluation)
+```
+stringObservable // represents an observable emitting 1,000 strings 
+  .map(function(str) { 
+  ❶ return str.toUpperCase();
+  }) 
+  .filter(function(str) {
+  ❷ return /^[A-Z]+$/.test(str); 
+  }) 
+  .take(5)
+  .subscribe(function(str) { 
+  ❸ console.log(str); 
+  });
+```
+
+### RxJS’s Subject Class  ###
+Subject는 Observer 와 Observable 이 동시에 될 수 있는 타입. Observable에 subscribe할 수 있고, 다른 Observer들이 subscribe하는 대상이 될 수도 있다.
+
+
+```
+var subject = new Rx.Subject(); 
+var source = Rx.Observable.interval(300) 
+  .map(function(v) { return 'Interval message #' + v; })  
+  .take(5);
+
+source.subscribe(subject);
+
+var subscription = subject.subscribe( 
+  function onNext(x) { console.log('onNext: ' + x); }, 
+  function onError(e) { console.log('onError: ' + e.message); }, 
+  function onCompleted() { console.log('onCompleted'); } 
+);
+
+subject.onNext('Our message #1'); 
+subject.onNext('Our message #2');
+
+setTimeout(function() {  
+  subject.onCompleted(); 
+}, 1000);
+
+```
