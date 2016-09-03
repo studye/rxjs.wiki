@@ -249,8 +249,38 @@ Rx.DOM.get('/remote/content').subscribe(subject);
 
 ### ReplaySubject  ###
 
+![default](https://cloud.githubusercontent.com/assets/877691/18224001/db596e14-7202-11e6-9663-242f83cad600.PNG)
+
 ```
+var subject = new Rx.ReplaySubject(2); // Buffer size of 2
+
+subject.onNext(1); 
+subject.onNext(2); 
+subject.onNext(3);
+
+subject.subscribe(function(n) { 
+  console.log('Received value:', n); 
+});
+
 ```
 
 ```
+Received value: 2
+Received value: 3
 ```
+
+```
+var subject = new Rx.ReplaySubject(null, 200); // Buffer size of 200ms
+setTimeout(function() { subject.onNext(1); }, 100); 
+setTimeout(function() { subject.onNext(2); }, 200); 
+setTimeout(function() { subject.onNext(3); }, 300); 
+setTimeout(function() { 
+  subject.subscribe(function(n) { 
+    console.log('Received value:', n); 
+  });
+  subject.onNext(4); 
+}, 350);
+```
+
+### Spaceship Reactive! ###
+![2](https://cloud.githubusercontent.com/assets/877691/18224003/e6820b20-7202-11e6-8ce7-77bfdc71e4ea.PNG)
