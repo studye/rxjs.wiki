@@ -213,7 +213,8 @@ function getProducts(url) {
   }); 
 }
 
-var products = getProducts('/products');❹ // Will trigger request and receive the response when read 
+var products = getProducts('/products');❹ 
+// Will trigger request and receive the response when read 
 products.subscribe(❺ 
   function onNext(result) { console.log('Result 1:', result.response); },  
   function onError(error) { console.log('ERROR', error); } 
@@ -221,14 +222,22 @@ products.subscribe(❺
 
 // Will receive the result immediately because it's cached 
 setTimeout(function() {❻ 
-  products.subscribe( function onNext(result) { console.log('Result 2:', result.response); }, function onError(error) { console.log('ERROR', error); } ); }, 5000);
+  products.subscribe( 
+    function onNext(result) { console.log('Result 2:', result.response); }, 
+    function onError(error) { console.log('ERROR', error); } );
+}, 5000);
 ```
 
 ❶ getProducts returns an Observable sequence. We create it here. 
+
 ❷ If we haven’t created an AsyncSubject yet, we create it and subscribe it to the Observable that Rx.DOM.Request.get(url) returns. 
+
 ❸ We subscribe the Observer to the AsyncSubject. Every time an Observer subscribes to the Observable, it will actually be subscribed to the AsyncSubject, which is acting as a proxy between the Observable retrieving the URL and the Observers. 
+
 ❹ We create the Observable that retrieves the URL "products" and store it in the products variable. 
+
 ❺ This is the first subscription and will kick off the URL retrieval and log the results when the URL is retrieved. 
+
 ❻ This is the second subscription, which runs five seconds after the first one. Since at that time the URL has already been retrieved, there’s no need for another network request. It will receive the result of the request immediately because it is already stored in the AsyncSubject subject.
 
 여기서 주의할 접은 AsyncSubject는 마지막 값을 캐싱하기 때문에, 이후에 요청되는 값은 추가적인 네트워크 사용없이 사용이 가능하다.
