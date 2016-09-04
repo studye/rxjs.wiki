@@ -143,3 +143,5 @@ console.log('Observable resolved');});
 
 //subscription.dispose();
 ```
+
+##Handling Errors
