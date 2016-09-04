@@ -127,4 +127,19 @@ setTimeout(() => { console.log('Cancelling subscription2!');
 ### 묵시적 취소
 `range`, `take` 같은 오퍼레이터는 주어진 조건이 충족되면 자동으로 자신을 구독하는 Observer 들의 구독을 취소해준다. `withLatestFrom`, `flatMapLatest` 같은 오퍼레이터들의 경우, 여러 Observable들을 다루고 있으므로 알아서 구독취소를 해준다.
 
+Observer 내부에서 취소할 수는 없으니 똘똘하게 사용할 것.
+
 ### 여타 API를 wrap하여 사용하는 경우
+cancel 동작을 제공하지 않는 promise 등을 cancel 하고 싶은 경우, `Rx.Observable`로 wrapping 하여 cancel 할 수 있다. 다만 이 때 취소되는 것은 `Observer`의 구독이지 `Observable`의 흐름/동작이 아님에 주의하자.
+
+```javascript
+let p = new Promise(function(resolve, reject){setTimeout(resolve, 2000);});
+
+p.then(function(){console.log('Potential side effect!');});
+
+// 다양한 래퍼 구비!
+let subscription = Rx.Observable.fromPromise(p).subscribe(function(msg) {
+console.log('Observable resolved');});
+
+//subscription.dispose();
+```
