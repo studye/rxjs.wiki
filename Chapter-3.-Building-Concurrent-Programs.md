@@ -4,6 +4,7 @@
   - 연속된 observable operator의 조합이다.
   - 각 operator는 observable를 입력받아 observable을 반환한다.
   - 구현하다보면 전역변수를 쓰고 싶은 유혹이 많은데, 잘 참아야 한다.
+  - 가급적 모든 로직과 데이터는 observable 안에 내장해야 한다.
   - 각 operator는 pure function 이어야 한다.
 
 ```
