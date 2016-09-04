@@ -110,4 +110,21 @@ Rx.Observable.merge(t1, t2).subscribe(console.log);
 ```
 
 ## Cancelling Sequences
-위의 인터벌 예제나 평균값 예제를 하다 보면, reduce계열은 sequence의 complete이 있어야 동작을 하고, interval을 멈추지 않으면 통제가 불가능해지는 등의 문제가 발생함을 알 수 있다. 따라서 이를 `cancel`할 방법이 필요하다.
+위의 인터벌 예제나 평균값 예제를 하다 보면, reduce계열은 sequence의 complete이 있어야 동작을 하고, interval을 멈추지 않으면 통제가 불가능해지는 등의 문제가 발생함을 알 수 있다. 따라서 이를 `cancel`할 방법이 필요하다. Promise, callback 방식과는 달리 흐름제어 방식의 접근법이기 때문에 cancelling이 더욱 중요한데, 마치 장점인 것 처럼 써 놓았더라.
+
+### 명시적 취소
+`Observable`에 `subscribe`를 하는 순간 `disposable` 객체가 반환된다. 이 객체에 `dispose` 메소드를 호출하여 이 `subscription`을 취소할 수 있다. `Observable`을 멈추는 것이 아닌 `Observer`의 구독을 멈추는 것임에 주의. 
+#### 예제
+```javascript
+let counter = Rx.Observable.interval(1000),
+    subscription1 = counter.subscribe(i => console.log('S1: ' + i)),
+    subscription2 = counter.subscribe(i => console.log('S2: ' + i));
+    
+setTimeout(() => { console.log('Cancelling subscription2!');
+                   subscription2.dispose(); }, 3000);
+```
+
+### 묵시적 취소
+`range`, `take` 같은 오퍼레이터는 주어진 조건이 충족되면 자동으로 자신을 구독하는 Observer 들의 구독을 취소해준다. `withLatestFrom`, `flatMapLatest` 같은 오퍼레이터들의 경우, 여러 Observable들을 다루고 있으므로 알아서 구독취소를 해준다.
+
+### 여타 API를 wrap하여 사용하는 경우
