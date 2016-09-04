@@ -37,4 +37,77 @@ Observable.operator.operator......subscribe(Observer);
 * average: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/average.md) / [marble](http://rxmarbles.com/#average)
 * sum: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/sum.md) / [marble](http://rxmarbles.com/#sum)
 * count: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/count.md) / [marble](http://rxmarbles.com/#count)
+* flatMap: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/selectmany.md)
 
+### 예제
+1.  1 ~ 5의 숫자 중 짝수 출력
+```javascript
+let src = Rx.Observable.range(1, 5);
+let even = src.filter(v => v % 2 === 0);
+even.subscribe(console.log);
+```
+
+1.  값 조작
+```javascript
+//let src = Rx.Observable.range(1, 5),
+//    double = Rx.Observable.prototype.map(n => 2*n);
+// operator를 변수로 저장했다가 여러 곳에 재활용할 수 있는 방법은 못 찾았음.
+//double.apply(src).subscribe(console.log);
+
+let src = Rx.Observable.range(1, 5),
+    //하지만 이렇게 오퍼레이터에 인자로 사용할 함수를 변수로는 사용할 수 있다.
+    double = n => 2*n;
+   
+src.map(double).subscribe(console.log);
+
+//일반적으로는 아래와 같이 Observable에 종속된 오퍼레이터 체인 전체를 변수로 쓰는 듯
+let src = Rx.Observable.range(1, 5),
+    double = src.map(n => 2*n);
+   
+double.subscribe(console.log);
+```
+
+1.  reduce 계열은 sequence를 단일 값으로 변환한다
+```javascript
+let src = Rx.Observable.range(1, 5),
+    sum = src.reduce((acc, x) => acc + x, 0);
+   
+sum.subscribe(console.log);
+```
+
+
+1.  평균 값 출력
+```javascript
+let avg = Rx.Observable.range(1, 5)
+            .reduce(function(pStat, v){return {sum: pStat.sum + v, count: ++pStat.count};}, {sum:0, count:0})
+            //이미 reduce에서 sequence가 단일 값으로 변경되었으니
+            .map(lastStatus => lastStatus.sum / lastStatus.count);
+//근데 이 operator의 파이프 라인이 Observable에 종속되어 저장되어야만 하나? apply도 안먹고?            
+avg.subscribe(x => console.log('평균값은: ' + x))
+
+
+//v2
+//뭔가 reduce를 사용해서 side effect없이 내부적으로 관리되는 변수를 사용했지만,
+//그나마도 안써볼려고 하다가 망해버린 코드
+let src = Rx.Observable.range(1, 5),
+    sumV = src.sum(),
+    countV = src.count();
+    
+sumV.subscribe(console.log);
+countV.subscribe(console.log);
+
+Rx.Observable.merge(countV, sumV).reduce((p, c) => c / p, 1).subscribe(console.log)
+```
+
+1.  timer와 merge
+```javascript
+let t1 = Rx.Observable.interval(200).map(i => 'T1: ' + i),
+    t2 = Rx.Observable.interval(100).map(i => 'T2: ' + i);
+    
+//merge 를 사용해 두개의 Observable을 하나의 Observable로 만듬
+//이 때, 새로운 Observable은 flat 한 sequence가 됨 (합쳐지기 전의 것을 구분하기 어려움)
+Rx.Observable.merge(t1, t2).subscribe(console.log);
+```
+
+## Cancelling Sequences
+위의 인터벌 예제나 평균값 예제를 하다 보면, reduce계열은 sequence의 complete이 있어야 동작을 하고, interval을 멈추지 않으면 통제가 불가능해지는 등의 문제가 발생함을 알 수 있다. 따라서 이를 `cancel`할 방법이 필요하다.
