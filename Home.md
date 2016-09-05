@@ -12,6 +12,9 @@
 - [Article 2]() `현성식/10.10`
 - [Article 3]() `송효종/10.10`
 
+#### FAQ
+ - https://github.com/studye/rxjs/wiki/FAQ
+
 #### References
 - [The introduction to Reactive Programming you've been missing](https://gist.github.com/staltz/868e7e9bc2a7b8c1f754)
 - [stream-handbook](https://github.com/substack/stream-handbook)
