@@ -3,9 +3,9 @@
 - [1. The Reactive Way](https://github.com/studye/rxjs/wiki/Chapter-1.-The-Reactive-Way) `박주희/08.29`
 - [2. Deep in the Sequence](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence) `김상욱/09.05`
 - [3. Building Concurrent Programs](https://github.com/studye/rxjs/wiki/Chapter-3.-Building-Concurrent-Programs) `이현철/09.12`
-- [4. Building a Complete Web Application]() `윤종문/09.12`
-- [5. Bending Time with Schedulers excerpt]() `김지한/09.26`
-- [6. Reactive Web Applications with Cycle.js]() `김병관/09.26`
+- [4. Building a Complete Web Application](https://github.com/studye/rxjs/wiki/Chapter-4.-Building-a-Complete-Web-Application) `윤종문/09.12`
+- [5. Bending Time with Schedulers excerpt](https://github.com/studye/rxjs/wiki/Chapter-5.-Bending-Time-with-Schedulers-excerpt) `김지한/09.26`
+- [6. Reactive Web Applications with Cycle.js](https://github.com/studye/rxjs/wiki/Chapter-6.-Reactive-Web-Applications-with-Cycle.js) `김병관/09.26`
 
 #### Article
 - [RxJS를 디버깅하는 다양한 방법]() `손찬욱/10.10`
