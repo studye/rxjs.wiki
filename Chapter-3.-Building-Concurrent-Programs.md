@@ -9,7 +9,7 @@
 
 ```
 Rx.Observable 
-  .from(1, 2, 3, 4, 5, 6, 7, 8) 
+  .from([1, 2, 3, 4, 5, 6, 7, 8]) 
   .filter(function(val) { return val % 2; }) 
   .map(function(val) { return val * 10; })
 ```
@@ -181,7 +181,7 @@ onCompleted
 * `AsyncSubject`, `ReplaySubject`, and `BehaviorSubject`.
 
 ## AsyncSubject   ##
-*`AsyncSubject`는 시퀀스가 완료된 경우에 마지막 값만을 반환한다. 
+* `AsyncSubject`는 시퀀스가 완료된 경우에 마지막 값만을 반환한다. 
 * 이 값은 캐싱되어, 이후에 subscribe하는 모든 Observer에 즉각 값을 반환한다. 
 * Ajax 통신과 같이 단순 값을 반환하는 경우에 유용하다.
 
