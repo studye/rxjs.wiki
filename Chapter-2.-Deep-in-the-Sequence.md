@@ -193,3 +193,25 @@ getJSON(jsonarray).catch(Rx.Observable.return({error: 'JSON parsing error'}))
                              () => console.log('complete'));
 ```
 위 코드를 실행시키면 브라우저가 뻗는다. 데이터가 끝나던 말던 무한반복으로 Observer가 에러 발생할 때마다 값을 처음부터 읽기 때문이다. (ㅗ-_-ㅗ) 따라서 retry안에 재실행할 횟수를 인자로 넘겨주는 게 보통이다. retry가 sequence의 처음부터 접근하는 방식 때문에, 위와 같은 케이스에서는 사용하지 못하고 일반적으로 하던대로 Rxjs 와 상관 없는 try/catch나 에러 핸들링을 해야 한다.
+
+```javascript
+//json형식의 string 어레이를 받아 이를 Observable로 만드는 함수
+function getJSON(arr) {
+    return Rx.Observable.from(arr).map(
+         function(str) {
+             try{
+                 return JSON.parse(str);
+             } catch(err) {
+                 return {err: 'json parse error'};
+             }
+         });
+};
+
+let jsonarray = ['{"1": 1, "2": 2}', '{"success: true}'/*error input*/, '{"enabled": true}'];
+
+getJSON(jsonarray).catch(Rx.Observable.return({error: 'JSON parsing error'}))
+                  .subscribe(json => console.log('Parsed JSON: ', json),
+                             err => console.log(err.message),
+                             () => console.log('completed'));
+```
+그래서 책의 예제는 ajax call에 대한 retry를 보여주고 있다.
