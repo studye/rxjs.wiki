@@ -145,3 +145,51 @@ console.log('Observable resolved');});
 ```
 
 ##Handling Errors
+전통적인 동기적 try/catch 방식은 비동기적 환경에서 사용할 수없기 때문에 callback에서는 error 객체를 전달하는 방식을 사용한다. Rxjs에서는 `Observable`에서 에러를 처리하는 방식을 취한다. 즉, `onError` 핸들러를 사용하는 것인데, 뭐가 그리 잘난 건지 모르겠다. 즉 `ajax`콜을 사용할 때, `jQuery`에서도 정상응답에 대해서 `dataFilter` 같은 거 써서 error로 처리할 수 있는데.
+```javascript
+//json형식의 string 어레이를 받아 이를 Observable로 만드는 함수
+function getJSON(arr) {
+    return Rx.Observable.from(arr).map(str => JSON.parse(str));
+}
+
+let jsonarray = ['{"1": 1, "2": 2}', '{"success: true}'/*error input*/, '{"enabled": true}'];
+
+getJSON(jsonarray).subscribe(json => console.log('Parsed JSON: ', json),
+                             err => console.log(err.message),
+                             () => console.log('complete'));
+```
+위를 실행해보면 에러는 잡히지만, 다음 정상 데이터도 처리하지 못하고, 컴플릿도 되지 않음을 알 수 있다. 기본적인 Observer의 onError핸들러를 사용하는 경우, error 발생시 Observable은 onError 핸들러를 호출하고 흐름을 멈춘다. 따라서, onNext도 onComplete도 불리지 않는다. 이 점이 dispose를 하여 cancel하는 것과 크게 다르다. 에러발생을 하더라도 계속 동작을 진행시키려면, `catch` 오퍼레이터를 사용한다. 이는 중간에 Observable내에서 Error Observable을 새로 발생시키고 기존의 Observable은 계속 흐르게 둔다.
+```javascript
+//json형식의 string 어레이를 받아 이를 Observable로 만드는 함수
+function getJSON(arr) {
+    return Rx.Observable.from(arr).map(str => JSON.parse(str));
+}
+
+let jsonarray = ['{"1": 1, "2": 2}', '{"success: true}'/*error input*/, '{"enabled": true}'];
+
+getJSON(jsonarray).catch(Rx.Observable.return({error: 'JSON parsing error'}))
+                  .subscribe(json => console.log('Parsed JSON: ', json),
+                             err => console.log(err.message),
+                             () => console.log('complete'));
+```
+실행시켜보면 complete이 발생하지만 error이후의 onNext는 불리지 않는 것을 볼 수 있다. (-_-ㅗ)
+* catch: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/catchproto.md)
+
+* return: [API](https://github.com/Reactive-Extensions/RxJS/blob/master/doc/api/core/operators/return.md)
+
+이는 return 이 단하나의 엘리먼트를 반환하는 Observable을 반환하여, 기존의 getJSON의 Observable을 에러 발생시에 대체하고 끝내기 때문인 것으로 보인다. 따라서 에러가 발생해도 onComplete 뿐 아니라 onNext를 사용하고 싶을 때는 새로운 오버레이터가 필요하다.
+### retry operator
+```javascript
+//json형식의 string 어레이를 받아 이를 Observable로 만드는 함수
+function getJSON(arr) {
+    return Rx.Observable.from(arr).map(str => JSON.parse(str));
+}
+
+let jsonarray = ['{"1": 1, "2": 2}', '{"success: true}'/*error input*/, '{"enabled": true}'];
+
+getJSON(jsonarray).catch(Rx.Observable.return({error: 'JSON parsing error'}))
+                  .subscribe(json => console.log('Parsed JSON: ', json),
+                             err => console.log(err.message),
+                             () => console.log('complete'));
+```
+위 코드를 실행시키면 브라우저가 뻗는다. 데이터가 끝나던 말던 무한반복으로 Observer가 에러 발생할 때마다 값을 처음부터 읽기 때문이다. (ㅗ-_-ㅗ) 따라서 retry안에 재실행할 횟수를 인자로 넘겨주는 게 보통이다. retry가 sequence의 처음부터 접근하는 방식 때문에, 위와 같은 케이스에서는 사용하지 못하고 일반적으로 하던대로 Rxjs 와 상관 없는 try/catch나 에러 핸들링을 해야 한다.
