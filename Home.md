@@ -4,11 +4,11 @@
 
 #### [2. Deep in the Sequence (김상욱) - 09.05](https://github.com/studye/rxjs/wiki/Chapter-2.-Deep-in-the-Sequence)
 
-#### [3. Building Concurrent Programs (이현철) - 09.05](https://github.com/studye/rxjs/wiki/Chapter-3.-Building-Concurrent-Programs)
+#### [3. Building Concurrent Programs (이현철) - 09.12](https://github.com/studye/rxjs/wiki/Chapter-3.-Building-Concurrent-Programs)
 
 #### [4. Building a Complete Web Application (윤종문) - 09.12]()
 
-#### [5. Bending Time with Schedulers excerpt (김지한) - 09.12]()
+#### [5. Bending Time with Schedulers excerpt (김지한) - 09.26]()
 
 #### [6. Reactive Web Applications with Cycle.js (김병관) - 09.26]()
 
