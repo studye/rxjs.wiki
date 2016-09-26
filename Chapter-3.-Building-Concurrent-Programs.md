@@ -7,18 +7,18 @@
   - 가급적 모든 로직과 데이터는 observable 안에 내장해야 한다.
   - 각 operator는 pure function 이어야 한다.
 
-````
+```javascript
 Rx.Observable 
   .from([1, 2, 3, 4, 5, 6, 7, 8]) 
   .filter(function(val) { return val % 2; }) 
   .map(function(val) { return val * 10; })
-````
+```
 
 * Pure functions
   - input이 같을 때, 항상 똑같은 output을 반환하는 함수를 뜻한다.
 
 ## Avoiding External State ##
-```
+```javascript
 var evenTicks = 0;
 function updateDistance(i) { 
   if (i % 2 === 0) { 
@@ -52,7 +52,7 @@ Subscriber 2 - evenTicks: 4 so far
 ```
 * 전역 변수를 여러 subscriber에서 공유하는 것은 이렇게 오류의 가능성이 높이고 오류를 감지하기도 어렵게 만든다. 
 * pipeline 안에 가급적이면 많은 정보를 encapsulate 해야한다. 다음 코드를 보자.
-```
+```javascript
 function updateDistance(acc, i) { 
   if (i % 2 === 0) { 
     acc += 1; 
@@ -88,7 +88,7 @@ Subscriber 2 - evenTicks: 2 so far
 * chaining 된다는 점에서 Observables 과 arrays은 유사해 보이지만 큰 차이가 있다. 
 * array는 모든 연산 이후에 새로운 array를 만들고 다음 연산에서 그 array를 다시 traverse한다. 
 * 반면 observable pipeline을 사용하면 모든 연산을 한꺼번에 적용한다. 즉, Observable을 사용한 chaining은 한번한 traverse 된다.
-```
+```javascript
 stringArray // represents an array of 1,000 strings 
   .map(function(str) { 
 ❶   return str.toUpperCase();
@@ -106,7 +106,7 @@ stringArray // represents an array of 1,000 strings
 ❸ 필터링된 문자열을 순회하며 콘솔에 결과를 출력한다.
 
 위 코드를 Observable로 구현하면 아래와 같다. 
-```
+```javascript
 stringObservable // represents an observable emitting 1,000 strings 
   .map(function(str) { 
   ❶ return str.toUpperCase();
@@ -126,7 +126,7 @@ stringObservable // represents an observable emitting 1,000 strings
 
 
 아래와 같이 `take`를 사용하면, 몇 번째 문자까지 순회할지 지정할 수 있다. 여기서 중요한 점은 전체를 순회하지 않고 첫 5 문자에 대해서만 순회를 한다는 점이다. (= 효율적이다, = lazy evaluation)
-```
+```javascript
 stringObservable // represents an observable emitting 1,000 strings 
   .map(function(str) { 
   ❶ return str.toUpperCase();
@@ -144,7 +144,7 @@ stringObservable // represents an observable emitting 1,000 strings
 * `Subject`는 Observer 와 Observable 이 동시에 될 수 있는 클래스. 
 * Observable에 subscribe할 수 있고, 다른 Observer들이 subscribe하는 대상이 될 수도 있다.
 
-```
+```javascript
 var subject = new Rx.Subject(); 
 var source = Rx.Observable.interval(300) 
   .map(function(v) { return 'Interval message #' + v; })  
@@ -185,7 +185,7 @@ onCompleted
 * 이 값은 캐싱되어, 이후에 subscribe하는 모든 Observer에 즉각 값을 반환한다. 
 * Ajax 통신과 같이 단순 값을 반환하는 경우에 유용하다.
 
-```
+```javascript
 var delayedRange = Rx.Observable.range(0, 5).delay(1000); 
 var subject = new Rx.AsyncSubject();
 
@@ -207,7 +207,7 @@ Completed
 ```
 
 다른 예시를 보자. 
-```
+```javascript
 function getProducts(url) { 
   var subject;
   return Rx.Observable.create(function(observer) { ❶
@@ -252,7 +252,7 @@ setTimeout(function() {❻
 * Observer 가 `BehaviorSubject`에 subscribe 하게 되면, 가장 나중에 emit된 값을 받고 이어서 그 다음 값들을 받아온다.
 * `BehaviorSubject`는 반드시 초기값이 있어야 한다. Constructor에 초기값을 정의한다.
 * 예를 들어, 우리가 원격의 파일을 받아서 HTML에 쓰고자 할 때, 원격의 리소스가 도착하기 전에 placeholder text를 표시하고 싶다고 하자. 이럴 때 `BehaviorSubject`를 사용할 수 있다.
-```
+```javascript
 var subject = new Rx.BehaviorSubject('Waiting for content');
 subject.subscribe( function(result) { 
   document.body.textContent = result.response || result; 
@@ -272,7 +272,7 @@ Rx.DOM.get('/remote/content').subscribe(subject);
 * 다만, 과거의 모든 데이터를 캐싱하기 때문에 메모리를 많이 사용한다. 
 * 아래와 같이 생성자에 파라미터를 통해 캐싱의 크기를 조절할 수 있다.
 
-```
+```javascript
 var subject = new Rx.ReplaySubject(2); // Buffer size of 2
 
 subject.onNext(1); 
@@ -292,7 +292,7 @@ Received value: 3
 
 * 생성자에 두번 째 파라미터는 캐싱을 할 시간을 정의할 수 있다. 
 * 아래 예제는 지난 200ms 까지의 데이터만 캐싱을 하는 예시를 보여준다.
-```
+```javascript
 var subject = new Rx.ReplaySubject(null, 200); // Buffer size of 200ms
 setTimeout(function() { subject.onNext(1); }, 100); 
 setTimeout(function() { subject.onNext(2); }, 200); 
