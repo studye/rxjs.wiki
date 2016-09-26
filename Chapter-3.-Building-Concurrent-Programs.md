@@ -7,12 +7,12 @@
   - 가급적 모든 로직과 데이터는 observable 안에 내장해야 한다.
   - 각 operator는 pure function 이어야 한다.
 
-```
+````
 Rx.Observable 
   .from([1, 2, 3, 4, 5, 6, 7, 8]) 
   .filter(function(val) { return val % 2; }) 
   .map(function(val) { return val * 10; })
-```
+````
 
 * Pure functions
   - input이 같을 때, 항상 똑같은 output을 반환하는 함수를 뜻한다.
