@@ -76,4 +76,14 @@ function consoleLogEffect(msg$) {
 한 명령은 분명 개발자의 손에서 나왔기 때문에 side effects로 부터 자유롭기 힘들다.
 ```
 
+## Reactive Programming
+
+## Cycle.js means..
+
+## Drivers
+
+## Cycle.js 사용하기
+
+## Model-View-Intent
+
 continue... From 9pm
