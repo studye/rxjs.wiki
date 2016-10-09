@@ -2,6 +2,7 @@ references..
 * [cycle.js 공식](https://cycle.js.org/)
 * [cycle.js fundamentals 강의](https://egghead.io/courses/cycle-js-fundamentals)
 
+(막 쓴 상태라.. 말이 이상한 상태입니다. ㅜ  다듬는 중 입니다.)
 
 ## Cycle.js, What For?
  Cycle.js 에 대해(구조,사용법 등) 보기 전에 Cycle.js는 어떤 목적으로 만들어 졌는지에 대해 간략히 설명한다.
@@ -152,8 +153,104 @@ driver를 따로 나누고 driver를 사용하는 것은 '유효한' 영향을 �
 위에서 언급한 대로 어플리케이션 내부는 전혀 사용자가 고려할 대상이 아니며 어플리케이션 사용성에 영향을 미치는 것은 온전히 driver에 달려 있어서, 집중 할 수 있도록 도와준다.
 또한 driver는 쉽게 교체 할 수 있기 때문에 예로는 mock driver를 붙여 개발 및 테스트를 쉽게 할 수 있다.
 
-## Cycle.js 사용하기
+## Cycle.js 간단한 예제
+Cycle.js를 이용하여 간단한 예제를 만들어 보자. input에 text를 입력하면 text가 두번 반복하여 보여 지는 예제이다.
+```html
+<!DOCTYPE html>
+<html>
+    <head>
+        <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/rxjs/4.0.6/rx.all.js"></script>
+        <script type="text/javascript" src="https://rawgit.com/cyclejs/cycle-core/v6.0.0/dist/cycle.js"></script>
+        <script type="text/javascript" src="https://rawgit.com/cyclejs/cycle-dom/v6.0.0/dist/cycle-dom.js"></script>
+        <meta charset="utf-8">
+        <title>Cycle.js example</title>
+    </head> 
+    <body>
+        <div id="container"></div>
+        <script type="text/javascript" src="./script.js"></script>
+    </body> 
+</html>
+```
+
+```javascript
+function main(sources) {
+  var h = CycleDOM.h
+  return {
+    DOM: sources.DOM.select('.myinput').events('input')
+      .map(ev => ev.target.value)
+      .startWith('')
+      .map(name =>
+        h('div', [
+          h('label', 'Name:'),
+          h('input', {className: 'myinput', attributes: {type: 'text'}}),
+          h('hr'),
+          h('h1', `>> ${name} ${name}`)
+        ])
+      )
+  };
+}
+
+Cycle.run(main, {
+  DOM: CycleDOM.makeDOMDriver('#container')
+});
+```
+예제를 보면 이상한 점은 input element의 event를 이용해 dom을 만드는데 그 dom에는 input element 자신도 포함 되어 있다는 점이다.
+이를 위해 기본 값을 주는 .startWith가 필요하다.
+이 예제는 input event를 받고 해당 text 를 반복하고 이를 container에 h1 element로 감싸서 넣어 준다.
+이를 시간 순 으로 보면 input event -> text * 2 -> innerHTML = `<h1>${result text}</h1>` 정도가 될 것이다.
+하지만 위 예제에서는 위 flow에 대한 어떤 시간 순서도 보이지 않는데, 위 flow를 따르기 위해서는 누군가가 주도권을 가지고 명령을 해야 한다는 점에서, Cycle.js 가 취하는 방식은 기존의 방식과는 다소 다르다.
+
 
 ## Model-View-Intent
+어플리케이션이 점점 커짐에 따라 각 기능별로 관심사를 분리한 패턴을 도입하는 것이 필요한데, 이번 장에서는 Cycle.js의 구조와 잘 맞는 MVI 패턴에 대해 설명한다.
+MVI 패턴은 main 함수를 Intent, Model, View라는 세 개의 영역으로 분리하는 패턴이다.
+* Intent: 외부로 부터 event를 받음
+* Model: 정보를 가공
+* View: 가공된 정보를 외부에 전달
 
-continue... From 9pm
+```javascript
+function main(sources) {
+  const actions = intent(sources.DOM);
+  const state$ = model(actions);
+  const vdom$ = view(state$);
+  return {
+  	DOM: vdom$
+  }
+}
+
+function intent(domSources) {
+	return domSources.select('.myinput').events('input')
+      .map(ev => ev.target.value);
+}
+
+function model(actions) {
+	return actions.startWith('').map(text => `>> ${text} ${text}`);
+}
+
+function view(state$) {
+	var h = CycleDOM.h
+	return state$.map(text =>
+        h('div', [
+          h('label', 'Name:'),
+          h('input', {className: 'myinput', attributes: {type: 'text'}}),
+          h('hr'),
+          h('h1', text)
+        ])
+      );
+}
+
+Cycle.run(main, {
+  DOM: CycleDOM.makeDOMDriver('#container')
+});
+```
+
+MVI 패턴은 MVC와는 어떻게 다른지 질문을 갖기 쉽다.
+MVC, MVP등은 각 부분의 역할이 다소 차이가 있지만 역할, 권한이 한 곳에 집중 된 다는 점에서 동일하다.
+(MVC에서는 controller, MVP에서는 presenter)
+MVI 패턴을 포함에 V(view)가 있는 패턴은 공통적으로 사용자에게 최종 결과를 보여주는 역할을 View가 하지만 MVC 등 권한이 집중 된 곳에서는 결국 이 View를 조작하는 것은 controller가 맡는다. 패턴에 따라 차이가 있지만 사용자의 event를 받고 이를 처리하는 부분도 동일한 곳에서 받기도 한다.
+이렇게 되면 결국엔 명령형으로 어플리케이션이 조직되며, 한 파트를 제외한 다른 파트는 수동적이 될 수 밖에 없고 대부분의 business logic은 한 곳에 집중이 된다.
+
+MVI는 이런 흐름을 대부부을 조작하는 controller가 생기는 걸 막고, 모든 파트가 reactive하게 동작하도록 한다.
+
+
+continue... almost done
