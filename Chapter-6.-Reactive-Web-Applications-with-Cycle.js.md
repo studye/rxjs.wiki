@@ -5,11 +5,16 @@ references..
 (막 쓴 상태라.. 말이 이상한 상태입니다. ㅜ  다듬는 중 입니다.)
 
 ## Cycle.js, What For?
- Cycle.js 에 대해(구조,사용법 등) 보기 전에 Cycle.js는 어떤 목적으로 만들어 졌는지에 대해 간략히 설명한다.
+들어가기에 앞서 Cycle.js는 어떤 목적을 위해 사용해야 하는지 에 대해 간략히 설명한다.
 
-(본문의 모든 코드는 ES6 문법 중 module 부분을 제외한 대부분의 규격을 지원하는 최신 브라우저에서 수행 된다는 가정하에 작성 되었습니다.)
+(본문의 모든 코드는 browserify/babel 등 transpiler를 사용 할 필요가 없으며,
+ES6 문법 중 module 부분을 제외한 대부분의 규격을 지원하는 최신 브라우저에서 수행 된다는 가정하에 작성 되었습니다.)
 
-아래 코드는 id가 'app'인 div를 하나 가진 html과, 해당 div에 매 초 1씩 증가한 값을 보여주는 javascript로 되어 있다.
+```
+이번 단원은 rxjs 만을 사용한 간단한 예제를 Cycle.js 로 변환하는 과정을 통해 Cycle.js가 어떨 때 사용되는지 기술한다.
+```
+
+아래 코드는 id가 'app'인 div에 매 초 1씩 증가한 값을 보여주도록 되어 있다.
 ```html
 <!DOCTYPE html>
 <html>
@@ -38,8 +43,10 @@ Rx.Observable.timer(0, 1000)
 	// End of Effects
 ```
 
-위 코드 중 javascript는 Logic과 Effects, 즉 순수 함수로 되어 있는 Logic과 화면에 영향을 주는 부분이 같이 있는데,
-이제는 두 부분을 분리시켜서 Logic과 Effects를 분리 시켜 보자.
+위 코드 중 javascript는 logic과 effects, 즉 순수 함수로 되어 있는 logic과 화면에 영향을 주는 부분이 같이 있는데,
+이제는 두 부분을 분리 시켜서 logic과 effects 를 분리 시켜 보자. (이유는 아래에서 설명한다.)
+> 여기서 사용되는 명칭인 logic 일반 적으로 business logic 으로 불리는 application 외부에는 영향을 주지 않는 부분을 칭하며, effects 는 ajax call, document 수정 등과 같이 application 외부에 영향을 주는 부분을 칭한다.
+
 ```javascript
 function main() {
 	return Rx.Observable.timer(0, 1000)
@@ -55,29 +62,53 @@ function DOMEffect(text$) {
 
 DOMEffect(main());
 ```
-main은 1초마다 'Seconds elapsed XX' 를 발생시키지만 이 문자열이 어디에 사용되는지는 관여하지 않는데,
+변경된 코드의 main은 1초마다 'Seconds elapsed XX' 를 발생시키지만 이 문자열이 어디에 사용되는지는 관여하지 않는다.
 만약, DOMEffect가 아니라 아래와 같은 함수를 사용한다면 해당 문자열은 document가 아닌 console에 출력 될 것이다.
 
-이렇게 document, console 혹은 ajax를 사용하여 server의 상태에 영향을 줄 때 이를 side effects를 가졌다고 한다.
 ```javascript
-function consoleLogEffect(msg$) {
-	msg$.subscribe(msg => console.log (msg));
+function consoleEffect(text$) {
+	text$.subscribe(text => { console.log (text) });
 }
 ```
- 우리는 이제 main이라는 순수함수, side effects를 가지지 않은 함수를 얻었는데 이 함수는 손쉽게(?) 검증이 가능하며 백만번 수행해도 우리가 살아가는 세계에 어떠한 영향도 주지 않는 다는 점에서 안전하다.
- 이제는 이 안전한 부분만 우리(개발자)가 만들며 side effects를 가진 부분은 framework에 맡기려 하는데, 이때 Cycle.js를 사용하여 Reactive한 방식을 사용하여 위함한 부분을 위탁한다.
+
+우리가 이렇게 코드를 두 부분, logic과 effect 로 나눔으로서 아래와 같은 이점을 취할 수 있는데,
+1. logic을 분리하여 단위 테스트 등 테스트를 쉽게(?) 할 수 있다.
+2. logic에 effects 를 바꾸어 가며 join해 여러 용도로 사용 할 수 있으며, mock data 혹은 console을 사용해 개발 및 디버깅의 편의를 높일 수 있다.
+3. 외부에 영향을 주는 (사용자에게 보여 지는 부분 포함) 부분을 따로 분리하여 각 외부로의 통로 별로 관리가 용이하다.
+
+> 본 문서에서는 document, console 혹은 ajax를 사용하여 server에게 등 외부의 상태에 영향을 줄 때 이를 side effects를 가졌다고 칭한다.
+
+ 우리는 이제 main이라는 순수 함수, side effects를 가지지 않은 함수를 얻었는데 side effects 를 가지지 않아서 이 함수를 백만 번 수행 해도 안전하다. 
+ 만약 우리가 이렇게 안전한 함수만 작성 해도 된다면, 우리가 작성한 모든 코드는 테스트가 쉬우며 application이 복잡해 져도 side effects 로 부터 다소 자유로워 질 수 있을 것이다. 
+
+이제는 위의 코드를 아래와 같이 Cycle.js를 사용해 작성해 보자.
+
+```javascript
+function main() {
+  return { DOM: Rx.Observable.timer(0, 1000).map(i => CycleDOM.h('span', `Seconds elapsed ${i}`)) }
+}
+
+Cycle.run(main, {
+  DOM: CycleDOM.makeDOMDriver('#container')
+});
+```
+
+여기서 우리가 작성한 코드는 main 함수가 다 인데, (Cycle.run ... 이 부분은 제쳐 두고 ^^;) 어디에도 side effects 를 만들 만한 코드가 없다. 하지만 하는 일은 위의 코드가 하는 일과 동일하다.
+Cycle.js의 목적은 여기에 있다. 개발자는 순수 함수, side effects가 없는 logic의 개발에 집중 할 수 있도록 하는 것.
 
 ```
- 사실 대부분의 library, framework가 side effects를 개발자가 만들지 않도록 도와준다. 
+사실 대부분의 library, framework가 side effects를 개발자가 만들지 않도록 도와준다. 
 (조금 억지를 부리자면) 아래의 코드 중 어떤 부분도 document에 영향을 미치는 부분은 없다. 
- $('#app').text('hello world');
- 하지만 Cycle.js가 기존의 (reactive 방식이 아닌) framework와 다른 점은 side effects의 
-주도권이 누구한테 있느냐의 차이이다.
+ 
+$('#app').text('hello world');
+ 
+하지만 Cycle.js가 기존의 (reactive 방식이 아닌) framework와 다른 점은 side effects의 
+주도권이 누구한테 있느냐 의 차이이다.
  위 코드에서도 분명 개발자가 document에 영향을 주지는 않았지만 jquery에게 document를 수정하라고 
 한 명령은 분명 개발자의 손에서 나왔기 때문에 side effects로 부터 자유롭기 힘들다.
 ```
 
-## Reactive Programming in module interaction
+## Reactive Programming 으로 module 간 얘기하기
 Cycle.js 에 대해 알기 전에 module간의 상호작용 방식을 통해 Reactive Programming에 대해 간략하게 알아본다.
 
 ```
