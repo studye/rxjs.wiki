@@ -1,14 +1,8 @@
-references..
-* [cycle.js 공식](https://cycle.js.org/)
-* [cycle.js fundamentals 강의](https://egghead.io/courses/cycle-js-fundamentals)
-
-(막 쓴 상태라.. 말이 이상한 상태입니다. ㅜ  다듬는 중 입니다.)
-
 ## Cycle.js, What For?
 들어가기에 앞서 Cycle.js는 어떤 목적을 위해 사용해야 하는지 에 대해 간략히 설명한다.
 
-(본문의 모든 코드는 browserify/babel 등 transpiler를 사용 할 필요가 없으며,
-ES6 문법 중 module 부분을 제외한 대부분의 규격을 지원하는 최신 브라우저에서 수행 된다는 가정하에 작성 되었습니다.)
+> 본문의 모든 코드는 browserify/babel 등 transpiler를 사용 할 필요가 없으며,
+ES6 문법 중 module 부분을 제외한 대부분의 규격을 지원하는 최신 브라우저에서 수행 된다는 가정하에 작성 되었습니다.
 
 ```
 이번 단원은 rxjs 만을 사용한 간단한 예제를 Cycle.js 로 변환하는 과정을 통해 Cycle.js가 어떨 때 사용되는지 기술한다.
@@ -130,6 +124,8 @@ function onNetworkResponse(response) {
 }
 ```
 
+![imperative](https://cloud.githubusercontent.com/assets/4188058/19225308/e5d5d01e-8ed4-11e6-83e4-d0b8ea4209d1.PNG)
+
 여기서 주목할 점은 Bar의 상태 변화에 대해 누가 주도권을 가지고 있느냐 인데, 명령형 프로그래밍은 Bar의 상태 
 변화에 대한 주도권을 Foo가 가지며 정작 자신(Bar)은 수동적 일 수 밖에 없다.
 
@@ -142,6 +138,8 @@ Foo.addOnNetworkResponseListener((response) => {
   self.setValue(response.text); // self is Bar
 });
 ```
+
+![reactive](https://cloud.githubusercontent.com/assets/4188058/19225310/f337918e-8ed4-11e6-8b5d-3c54db9b85ed.PNG)
 
 이제 Bar 는 reactive 가 되었는데, 자신의 상태에 완전히 주도권을 가지며 외부 이벤트에 반응한다.
 
@@ -259,8 +257,23 @@ Cycle.run(main, {
 
 
 ## Model-View-Intent
-어플리케이션이 점점 커짐에 따라 각 기능별로 관심사를 분리한 패턴을 도입하는 것이 필요한데, 이번 장에서는 Cycle.js의 구조와 잘 맞는 MVI 패턴에 대해 설명한다.
-MVI 패턴은 main 함수를 Intent, Model, View라는 세 개의 영역으로 분리하는 패턴이다.
+application이 점점 커짐에 따라 각 기능별로 관심사를 분리한 패턴을 도입하는 것이 필요한데, 
+이번 단원에서는 Cycle.js에서 사용되는 MVI 패턴에 대해 설명한다.
+
+MVI 패턴은 MVC와는 어떻게 다른지 질문을 갖기 쉬운데,
+MVC, MVP, MVI 등 UI 패턴은 사용자에게 보여 지는 최종 결과를 View가 보여 준다는 점에서는 동일하다.
+> 단, View의 역할 coverage는 다소 다를 수 있다.
+하지만 가장 큰 차이점은 문서 전반에 걸쳐 언급 되었던 권한에 있다.
+
+MVC, MVP등은 각 부분의 역할이 다소 차이가 있지만 역할, 권한이 한 곳에 주로 집중 된 다는 점에서 동일하다. 
+(MVC에서는 controller, MVP에서는 presenter)
+MVC의 경우 controller는 View에 대한 권한을 가지며, 사용자의 event를 받는 역할 까지 controller가 맡는다.
+
+이 같은 경우 결국엔 명령형으로 application이 조직되며, 한 파트를 제외한 다른 파트는 수동적이 될 수 밖에 없고 대부분의 business logic은 한 곳에 집중이 된다.
+
+MVI는 집중된 권한을 가진 파트가 없으며, 각각의 모든 파트가 각자의 영역에 대한 권한을 가지고 reactive하게 동작하도록 하는 패턴이다.
+
+Cycle.js 내에서 MVI 패턴은 main 함수를 Intent, Model, View라는 세 개의 영역으로 분리한다.
 * Intent: 외부로 부터 event를 받음
 * Model: 정보를 가공
 * View: 가공된 정보를 외부에 전달
@@ -275,15 +288,18 @@ function main(sources) {
   }
 }
 
+// input으로 부터 입력 event를 받음.
 function intent(domSources) {
 	return domSources.select('.myinput').events('input')
       .map(ev => ev.target.value);
 }
 
+// view에게 전달하는 초기 값을 주며, 가공하여 전달.
 function model(actions) {
 	return actions.startWith('').map(text => `>> ${text} ${text}`);
 }
 
+// model로 부터 받은 값으로 virtual dom 을 생성하여 반환.
 function view(state$) {
 	var h = CycleDOM.h
 	return state$.map(text =>
@@ -301,13 +317,16 @@ Cycle.run(main, {
 });
 ```
 
-MVI 패턴은 MVC와는 어떻게 다른지 질문을 갖기 쉽다.
-MVC, MVP등은 각 부분의 역할이 다소 차이가 있지만 역할, 권한이 한 곳에 집중 된 다는 점에서 동일하다.
-(MVC에서는 controller, MVP에서는 presenter)
-MVI 패턴을 포함에 V(view)가 있는 패턴은 공통적으로 사용자에게 최종 결과를 보여주는 역할을 View가 하지만 MVC 등 권한이 집중 된 곳에서는 결국 이 View를 조작하는 것은 controller가 맡는다. 패턴에 따라 차이가 있지만 사용자의 event를 받고 이를 처리하는 부분도 동일한 곳에서 받기도 한다.
-이렇게 되면 결국엔 명령형으로 어플리케이션이 조직되며, 한 파트를 제외한 다른 파트는 수동적이 될 수 밖에 없고 대부분의 business logic은 한 곳에 집중이 된다.
+위 코드를 볼 때 어떤 파트가 가장 큰 역할, flow를 만드는지 알기 어렵다.
 
-MVI는 이런 흐름을 대부부을 조작하는 controller가 생기는 걸 막고, 모든 파트가 reactive하게 동작하도록 한다.
+이와 같이 Cycle.js & MVI 패털을 사용하여 명확하게 각 역할 별로 코드를 분리 할 수 있다.
 
+## 정리하며..
+문서를 쓰면서 Cycle.js에 대해 설명하기 보다는, 스스로 'Cycle.js'를 써 보면 좋을까? 라는 질문을 던지고 이에 답한 다는 마음으로 작성 하였습니다.
 
-continue... almost done
+읽으시는 분도 각자 질문을 하시고 마음이 동 하신 다면 아래의 참조 링크를 봐주세요..^^;
+
+### references
+* [cycle.js 공식](https://cycle.js.org/)
+* [cycle.js fundamentals 강의](https://egghead.io/courses/cycle-js-fundamentals)
+
