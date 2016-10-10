@@ -72,9 +72,9 @@ function consoleEffect(text$) {
 ```
 
 우리가 이렇게 코드를 두 부분, logic과 effect 로 나눔으로서 아래와 같은 이점을 취할 수 있는데,
-1. logic을 분리하여 단위 테스트 등 테스트를 쉽게(?) 할 수 있다.
-2. logic에 effects 를 바꾸어 가며 join해 여러 용도로 사용 할 수 있으며, mock data 혹은 console을 사용해 개발 및 디버깅의 편의를 높일 수 있다.
-3. 외부에 영향을 주는 (사용자에게 보여 지는 부분 포함) 부분을 따로 분리하여 각 외부로의 통로 별로 관리가 용이하다.
+* logic을 분리하여 단위 테스트 등 테스트를 쉽게(?) 할 수 있다.
+* logic에 effects 를 바꾸어 가며 join해 여러 용도로 사용 할 수 있으며, mock data 혹은 console을 사용해 개발 및 디버깅의 편의를 높일 수 있다.
+* 외부에 영향을 주는 (사용자에게 보여 지는 부분 포함) 부분을 따로 분리하여 각 외부로의 통로 별로 관리가 용이하다.
 
 > 본 문서에서는 document, console 혹은 ajax를 사용하여 server에게 등 외부의 상태에 영향을 줄 때 이를 side effects를 가졌다고 칭한다.
 
@@ -109,16 +109,18 @@ $('#app').text('hello world');
 ```
 
 ## Reactive Programming 으로 module 간 얘기하기
-Cycle.js 에 대해 알기 전에 module간의 상호작용 방식을 통해 Reactive Programming에 대해 간략하게 알아본다.
+Cycle.js 에 대해 알기 전에 Reactive Programming을 사용한 module간의 상호작용 방식에 대해 간략하게 알아본다.
 
 ```
 이 단원에서 설명하는 내용이 Reactive Programming 의 주제 혹은 핵심 이라고 할 수는 없다.
-단지, Program 내 module간의 상호 동작 방식을 기존의 '명령형 프로그래밍'과 비교 하려 한다.
+단지, application 내 module간의 상호 동작 방식을 기존의 '명령형 프로그래밍'과 비교 하려 한다.
 ```
 
 Foo라는 module과 Bar라는 모듈이 있고, 
 Foo가 네트워크 요청에 응답을 받으면 Bar의 내부에 해당 값을 저장하는 flow를 상상해 보자.
+
 일반적으로 많이 사용되는 명령형 프로그래밍 방식으로는 아래와 같이 작성 될 것이다.
+
 (Foo.js)
 ```javascript
 function onNetworkResponse(response) {
@@ -127,37 +129,53 @@ function onNetworkResponse(response) {
   // ...
 }
 ```
+
 여기서 주목할 점은 Bar의 상태 변화에 대해 누가 주도권을 가지고 있느냐 인데, 명령형 프로그래밍은 Bar의 상태 
 변화에 대한 주도권을 Foo가 가지며 정작 자신(Bar)은 수동적 일 수 밖에 없다.
 
-자신(Bar)의 상태 변화에 주도권을 가지기 위해서는 아래와 같이 직접 상태 변화와 관련 된 함수를 호출 하여야 한다.
+
+자신(Bar)의 상태 변화에 주도권을 가지기 위해서 아래와 같이 코드를 수정해 보자. (Foo.js 생략)
+
 (Bar.js)
 ```javascript
 Foo.addOnNetworkResponseListener((response) => {
   self.setValue(response.text); // self is Bar
 });
 ```
-이로서 Bar는 완전히 자신의 상태 변화에 주도권을 가지며, Foo는 Bar의 존재도 알지 못한다.
-이로 인한 장점은 Bar가 어떻게 변하는지 찾기 위해 모든 코드를 찾을 필요가 없고 내부만 보면 된다는 점이다.
-이는 어플리케이션의 크기가 커질수록 특히 유용하며, 각 module 간 관심사를 분리 시킨다.
 
-## Cycle.js
-Cycle.js는 어플리케이션 내 logic과 외부 세상의 분리를 돕는다. 여기서 외부 세상은 document, server 등 
-어플리케이션의 내부 상태를 벗어난 부분을 말한다.
-Cycle.js에서는 각 영역 (어플리케이션 내부 / 외부)을 main과 driver로 나누었는데 main에는 우리의 logic이 들어가며 driver는
-외부 세상과의 연결을 담당한다.
-그리고 각 모듈은 각자 Reactive한 방식으로 동작하며 누가 누구에 대해 우선권을 가지지 않으며 서로를 지켜본다.
-하지만 서로를 지켜보기 위해 둘을 연결 시키려면 꼬이는 부분이 발생하는데, 아래와 같다.
+이제 Bar 는 reactive 가 되었는데, 자신의 상태에 완전히 주도권을 가지며 외부 이벤트에 반응한다.
+
+또한 Foo는 Bar의 존재도 알지 못하는데,
+이로 인한 장점은 Bar가 어떻게 변하는지 찾기 위해 모든 코드를 찾을 필요가 없고 내부만 보면 된다는 점이다.
+
+이는 application의 크기가 커질수록 특히 유용하며, 각 module 간 관심사를 분리 시킨다.
+
+## Why Cycle.js?
+Cycle.js는 application 내 side effects 를 줄여 준다.
+Cycle.js에서는 logic과 effects를 각각 main과 driver로 나누어서 명칭한다. 
+> dirver에 대한 설명은 아래 단원에 기술
+
+그리고 각각 side는 Reactive한 방식으로 동작하며 누가 누구에 대해 우선권을 가지지 않으며 서로에 대해 반응한다.
+> 명령형 프로그래밍은 logic이 우선권을 가지며 effects 는 수동적이다.
+
+하지만 상대를 지켜 보기 위해서는 상대방이 우선적으로 선언 되어 있어야 한다.
+> 명령형 프로그래밍은 effects 쪽이 우선 정의 되어 있고 (addEventListener 등..) 이를 logic이 사용한다.
+
+안그러면 아래와 같은 상황이 발생 할 수 있는데,
 ``` javascript
 d = domDriver(m)
 m = main(d)
 ```
+
 각자가 만들어 지기 위해서는 서로가 필요하기 때문에 누구를 먼저 선언하더라도 cycle이 생겨 버린다.
-이는 아래와 같은 상황인데 여기서 x는 undefined 일 수 밖에 없다.
+즉 x는 undefined 라서 아무것도 되지 않는 이상한 상황이 발생 할 수 있다.
 ```
  x = g(f(x))
 ```
+
 이때 이 cycle을 풀어 주는 역할을 Cycle.js가 하며 그래서 Cycle.js라는 이름을 가진다.
+> 아래의 코드에서 sources는 driver의 반환 값이며 main의 반환 값을 driver에서 또 사용한다.
+
 ``` javascript
 function main(sources) {
 }
@@ -173,19 +191,20 @@ Cycle.run(main, drivers); // solve the circular dependency
 
 
 ## Drivers
-위에서 driver를 언급했는데 driver에 대해 간략히 설명한다.
-OS에서 driver가 외부 장치와의 연결을 돕는 것처럼 Cycle.js 에서 driver 는 어플리케이션 내부와 외부 세상과의 연결을 돕는다.
-사실 프로그램을 사용하는 사용자 입장에서 봤을 때 어플리케이션 내부는 전혀 관심 영역 밖 이다. 
+OS에서 driver가 외부 장치와의 연결을 돕는 것처럼 Cycle.js 에서 driver 는 application 내부와 외부 세상과의 연결을 돕는다.
+
+사실 프로그램을 사용하는 사용자 입장에서 봤을 때 application 내부는 전혀 관심 영역 밖 이다. 
 사용자 입장에서는 A module 내에 선언된 변수 a 가 3인지 '삼' 인지는 전혀 고려할 대상이 아니기 때문이다.
-그런 관점에서는 사용자와 관련이 있는 부분은 모두 driver와 연결 되며 driver와 연결 되는 것 만이 어플리케이션 사용과 관련해
+
+그런 관점에서는 사용자와 관련이 있는 부분은 모두 driver와 연결 되며 driver와 연결 되는 것 만이 프로그램의 사용과 관련해
 어떤 '유효한' 영향을 미친다.
-driver에는 DOM Driver, HTTP Driver 등이 있는데 DOM Driver는 말 그대로 document(사용자가 보기에는 브라우저 화면) 와의 연결을 도우며 document를 변경하고, document의 이벤트를 받는 등의 역할은 DOM Driver에서 맡는다.
-driver를 따로 나누고 driver를 사용하는 것은 '유효한' 영향을 분리 시킨다는 관점에서 유용하다.
-위에서 언급한 대로 어플리케이션 내부는 전혀 사용자가 고려할 대상이 아니며 어플리케이션 사용성에 영향을 미치는 것은 온전히 driver에 달려 있어서, 집중 할 수 있도록 도와준다.
-또한 driver는 쉽게 교체 할 수 있기 때문에 예로는 mock driver를 붙여 개발 및 테스트를 쉽게 할 수 있다.
+
+driver에는 DOM Driver, HTTP Driver 등이 있는데 DOM Driver는 말 그대로 document(사용자가 보기에는 브라우저 화면) 와의 연결을 도우며 document를 변경하고, document의 이벤트를 받는 등의 역할을 한다.
+
+이렇게 driver를 따로 나누고 driver를 사용하는 것은 '유효한' 영향을 분리 시켜 application logic은 side effects로 부터 자유롭다는 관점에서 유용하다.
 
 ## Cycle.js 간단한 예제
-Cycle.js를 이용하여 간단한 예제를 만들어 보자. input에 text를 입력하면 text가 두번 반복하여 보여 지는 예제이다.
+Cycle.js를 이용하여 간단한 예제를 만들어 보자. input에 text를 입력하면 text가 두 번 반복하여 보여 지는 예제이다.
 ```html
 <!DOCTYPE html>
 <html>
@@ -225,11 +244,18 @@ Cycle.run(main, {
   DOM: CycleDOM.makeDOMDriver('#container')
 });
 ```
+
 예제를 보면 이상한 점은 input element의 event를 이용해 dom을 만드는데 그 dom에는 input element 자신도 포함 되어 있다는 점이다.
-이를 위해 기본 값을 주는 .startWith가 필요하다.
-이 예제는 input event를 받고 해당 text 를 반복하고 이를 container에 h1 element로 감싸서 넣어 준다.
+이를 위해 기본 값을 주는 .startWith가 필요한데, 어찌 되었든 기존의 개발 방식과는 다소 다른 모습을 보인다.
+
+> CycleDOM 에 대한 설명은 여기서 생략한다. 각 사용법은 [CycleDOM](https://github.com/cyclejs/cyclejs/tree/master/dom) 을 참조한다.
+
+이 예제는 input event를 받고 해당 text 를 반복하고 이를 container에 h1 element로 감싸서 넣어주는데,
 이를 시간 순 으로 보면 input event -> text * 2 -> innerHTML = `<h1>${result text}</h1>` 정도가 될 것이다.
-하지만 위 예제에서는 위 flow에 대한 어떤 시간 순서도 보이지 않는데, 위 flow를 따르기 위해서는 누군가가 주도권을 가지고 명령을 해야 한다는 점에서, Cycle.js 가 취하는 방식은 기존의 방식과는 다소 다르다.
+
+하지만 위 예제에서는 위 flow에 대한 어떤 시간 순서도 보이지 않고, logic은 단순히 driver로 받은 source를 기반으로 원하는 값을 반환해 줄 뿐이다.
+
+(사실 driver가 어떤 짓을 하는지 알 수 없지만) 이렇게 시간에 따른 flow가 없으니 어떤 쪽이 주도권을 가지는지 명확하지 않고, 실제로 가지지 않으며, 이는 Cycle.js 가 원하는 방향일 것이다.
 
 
 ## Model-View-Intent
