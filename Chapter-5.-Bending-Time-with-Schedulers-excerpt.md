@@ -328,23 +328,28 @@ QUnit.test("Test quake buffering", function(assert) {
     var results = scheduler.startScheduler(function() {
         return quakeBatches(scheduler)
     }, {
-    created: 0,
-    subscribed: 0,
-    disposed: 1200
-});
-var messages = results.messages;
-console.log(results.scheduler === scheduler);
-assert.equal(
-    messages[0].toString(),
-    onNext(501, [1, 2]).toString()
-);
-assert.equal(
-    messages[1].toString(),
-    onNext(1001, [3, 4, 5]).toString()
-);
-assert.equal(
-    messages[2].toString(),
-    onCompleted(1100).toString()
-);
+        created: 0,
+        subscribed: 0,
+        disposed: 1200
+    });
+
+    var messages = results.messages;
+
+    console.log(results.scheduler === scheduler);
+
+    assert.equal(
+        messages[0].toString(),
+        onNext(501, [1, 2]).toString()
+    );
+
+    assert.equal(
+        messages[1].toString(),
+        onNext(1001, [3, 4, 5]).toString()
+    );
+
+    assert.equal(
+        messages[2].toString(),
+        onCompleted(1100).toString()
+    );
 });
 ```
