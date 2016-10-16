@@ -173,9 +173,10 @@ console.log("[D] after subscribe()");       // (8)
 
 ### Basic Rx Schedulers
 #### Immediate Scheduler
-- Immediate Scheduler 는 Observable 로부터 알림을 동기적으로 발생시킨다 (emits notifications synchronously).
-- 스레드를 블럭하며 즉시 실행된다
-- Rx.Observable.range
+- 알림을 동기적으로 발생시킨다. 스레드를 블럭하며 즉시 실행된다
+- **어떨때 사용하면 좋을까?** 
+  - 예상 가능하며, 각 알림마다 비싸지 않은 작업을 수행할 때. 
+  - 마지막에 onCompleted 를 불러줄 필요가 있을 때.
 - 예제코드 [테스트](http://jsbin.com/dobiwumomi/1/edit?js,console)
 ```javascript
 console.log('Before subscription');
@@ -203,8 +204,69 @@ After subscription
 ```
 
 #### Default Scheduler
-#### Current Thread Scheduler
+- 작업을 비동기적으로 수행한다. 작업을 순차적으로 만들기 위해 setTimeout 을 0ms delay로 실행하는 것과 대충 비슷.
+- **어떨때 사용하면 좋을까?** 
+  - 이벤트 루프를 블럭하지 않으므로 비동기 요청과 같이 시간에 연관되는 작업을 수행할 때 사용하면 좋다. 
+  - 이것은 (영원히 일어나지 않을) 새 알림을 기다리는 동안 프로그램을 블럭하지 않으므로, 종결(complete)되지 않는 경우여야 한다.
+- 예제 코드 [테스트](http://jsbin.com/qodezoqayu/1/edit?js,console)
+```javascript
+console.log('Before subscription');
+Rx.Observable.range(1, 5)
+.do(function(value) {
+console.log('Processing value', value);
+})
+.observeOn(Rx.Scheduler.default)
+.map(function(value) { return value * value; })
+.subscribe(function(value) { console.log('Emitted', value); });
+console.log('After subscription');
 
+/* 결과
+Before subscription
+Processing value 1
+Processing value 2
+Processing value 3
+Processing value 4
+Processing value 5
+After subscription
+Emitted 1
+Emitted 4
+Emitted 9
+Emitted 16
+Emitted 25
+*/
+```
+#### Current Thread Scheduler
+- Immediate 스케쥴러처럼 동기적이지만 재귀적 동작에 사용된다. 
+- 각 액션이 즉시 수행되지 않고 Queue에 쌓았다 실행한다.
+- 아래 예제 코드는 무한루프에 빠진다.
+```javascript
+// Be careful: the code below will freeze your environment!
+Rx.Observable.return(10).repeat().take(1)
+.subscribe(function(value) {
+  console.log(value);
+});
+/* 결과: Too much recursion error */
+```
+- 위 예제 코드는 아래와 같이 currentScheduler 로 고칠 수 있다
+```javascript
+Rx.Observable.return(10, Rx.Scheduler.currentThread).repeat().take(1)
+.subscribe(function(value) {
+  console.log(value);
+});
+/* 결과: 10 */
+```
+- **어떨때 사용하면 좋을까?** 
+  - `repeat`와 같이 재귀적 연산자와 관련될 때 사용하면 좋다
+  - 내재적 연산자(nested operators)를 포함하는 반복(iterations)
+
+#### Bonus. 각 메소드의 기본 스케쥴러
+[`rxjs.all.js`](https://github.com/Reactive-Extensions/RxJS/blob/master/dist/rx.all.js) 에서 `isScheduler(scheduler) ||`로 검색
+##### Immediate
+`toObservable` `empty` `just` `throw` `manySelect` 
+##### CurrentThread
+`from` `fromArray` `generate` `observableOf` `range` `repeat` `expand`
+##### Default
+`toAsync` `interval` `timer` `delay` `windowTime` `windowTimeOrCount` `timeInterval` `timestamp` `sample` `timeout` `generateWithAbsoluteTime` `generateWithRelativeTime` `delaySubscription` `skipLastWithTime` `takeLastWithTime` `takeLastBufferWithTime` `takeWithTime` `skipWithTime` `skipUntilWithTime` `takeUntilWithTime` `throttle`
 
 ## Scheduling for Animations
 
