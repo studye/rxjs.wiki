@@ -270,7 +270,44 @@ Rx.Observable.return(10, Rx.Scheduler.currentThread).repeat().take(1)
 
 ## Scheduling for Animations
 
-description
+- canvas 혹은 DOM animation 용으로 requestAnimationFrame 을 사용한다. 
+- RxJS 에서도 RAF를 이용한 스케쥴러를 제공한다. `Rx.Scheduler.requestAnimationFrame`
+
+예제코드
+```javascript
+function animationLoop(scheduler) {
+    return Rx.Observable.generate(
+        0,
+        function() { return true; }, // onNext: Keep generating forever
+        function(x) { return x + 1; }, // onError: Increment internal value
+        function(x) { return x; }, // onComplete: Value to return on each notification
+        Rx.Scheduler.requestAnimationFrame); // Scheduler: Schedule to requestAnimationFrame
+}
+
+var StarStream = Rx.Observable.range(1, 250)
+    .map(function() {
+        return {
+            x: parseInt(Math.random() * canvas.width),
+            y: parseInt(Math.random() * canvas.height),
+            size: Math.random() * 3 + 1
+        };
+    })
+    .toArray()
+    .flatMap(function(arr) {
+        return animationLoop().map(function() {
+            return arr.map(function(star) {
+                if (star.y >= canvas.height) {
+                    star.y = 0;
+                }
+                star.y += 3;
+                return star;
+            });
+        });
+    });
+```
 
 ## Testing with Schedulers
+
+- 유닛 테스트 등 개발 편의를 위해 Rx.TestScheduler 를 제공한다.
+- 실제 시간이 아닌 가상의 시간이 지난것으로 테스트 해 볼 수 있는 스케쥴러
 
