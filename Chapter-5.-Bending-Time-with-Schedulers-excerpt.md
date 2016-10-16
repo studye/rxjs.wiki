@@ -311,3 +311,40 @@ var StarStream = Rx.Observable.range(1, 250)
 - 유닛 테스트 등 개발 편의를 위해 Rx.TestScheduler 를 제공한다.
 - 실제 시간이 아닌 가상의 시간이 지난것으로 테스트 해 볼 수 있는 스케쥴러
 
+```javascript
+var onNext = Rx.ReactiveTest.onNext;
+var onCompleted = Rx.ReactiveTest.onCompleted;
+var subscribe = Rx.ReactiveTest.subscribe;
+var scheduler = new Rx.TestScheduler();
+var quakes = scheduler.createHotObservable(
+    onNext(100, { properties: 1 }),
+    onNext(300, { properties: 2 }),
+    onNext(550, { properties: 3 }),
+    onNext(750, { properties: 4 }),
+    onNext(1000, { properties: 5 }),
+    onCompleted(1100)
+);
+QUnit.test("Test quake buffering", function(assert) {
+    var results = scheduler.startScheduler(function() {
+        return quakeBatches(scheduler)
+    }, {
+    created: 0,
+    subscribed: 0,
+    disposed: 1200
+});
+var messages = results.messages;
+console.log(results.scheduler === scheduler);
+assert.equal(
+    messages[0].toString(),
+    onNext(501, [1, 2]).toString()
+);
+assert.equal(
+    messages[1].toString(),
+    onNext(1001, [3, 4, 5]).toString()
+);
+assert.equal(
+    messages[2].toString(),
+    onCompleted(1100).toString()
+);
+});
+```
