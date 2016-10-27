@@ -29,12 +29,16 @@ Observable.prototype.lift = function (operator) {
 ```
 
 subscribe 호출시에는 뒤에서 선언한 operator부터 확인하면서 처리한다.
+
+
+
+
+
 ---------------------
 
 ### 1. 자원 해제에 대한 궁금증
  - subscribe를 다 제거(dispose)하면 observable은 **정말로** 멈추는가?
  - AsyncSubject는 언제 메모리 해제하는가?
- - Observeable operator를 막 쌓을때, subscribe 하기 전까지 추가한 operator는 쌓여 있는가? 실제로, operator를 많이 써도 상관 없는가?
  - 타이머도 여러개 쓰는데 하나인가?
 
 ### 2. Rx.Observable.interval(100).subscribe(x=>//sync call 같이 오래걸리는 일) 을 할 경우는 어떻게 하는가?
