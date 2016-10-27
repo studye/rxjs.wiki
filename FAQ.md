@@ -8,7 +8,27 @@
  delegate 사용예 - https://codepen.io/subhaze/pen/redWYy?editors=1010
 
 
+### 2. Observeable operator를 막 쌓을때, subscribe 하기 전까지 추가한 operator는 쌓여 있는가? 실제로, operator를 많이 써도 상관 없는가?
+operator는 모두 Observable을 반환한다.
+```js
+Rx.Observable.fromEvent(document, 'click')
+.map( x => x.clientX )
+.take(3);
+```
+의 경우,
+아래와 같이 새로운 Observable instance를 생성해서, 이전 Observable의 가리키고 있다.  
+>  [ FromEventObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: TakeOperator ]
 
+```js
+Observable.prototype.lift = function (operator) {
+   var observable = new Observable();
+   observable.source = this;
+   observable.operator = operator;
+   return observable;
+};
+```
+
+subscribe 호출시에는 뒤에서 선언한 operator부터 확인하면서 처리한다.
 ---------------------
 
 ### 1. 자원 해제에 대한 궁금증
