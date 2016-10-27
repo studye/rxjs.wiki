@@ -5,6 +5,9 @@
  delegate 사용예 - https://codepen.io/subhaze/pen/redWYy?editors=1010
 
 
+### 2. 자원 해제에 대한 궁금증
+#### Observabel.fromEvent
+- subscribe할때, addEventListener unsubscribe할때, removeEventListener
 
 ---------------------
 
