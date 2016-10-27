@@ -1,4 +1,3 @@
-## FAQ
 
 ### 1. Observable은 이벤트를 어떻게 관리하는가? 하나만 사용하고 delegate하는가?
 #### Observable.fromEvent
