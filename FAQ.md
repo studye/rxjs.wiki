@@ -40,7 +40,8 @@ Rx.Observable.fromEvent(document, 'click')
 
 #### Cold Observable
 ```js
-Rx.Observable.of(10, 20, 30).map( x => x * 10 )
+Rx.Observable.of(10, 20, 30)
+.map( x => x * 10 )
 .scan((count, x) => count + x, 0)
 .take(2);
 ```
