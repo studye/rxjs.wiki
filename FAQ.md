@@ -15,7 +15,7 @@ Rx.Observable.fromEvent(document, 'click')
 .take(3);
 ```
 의 경우,
-아래와 같이 새로운 Observable instance를 생성해서, 이전 Observable의 가리키고 있다.  
+아래와 같이 새로운 Observable instance를 생성해서, 이전 Observable를 가리키고 있다.  
 >  [ FromEventObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: TakeOperator ]
 
 ```js
