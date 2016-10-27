@@ -1,14 +1,13 @@
 ## FAQ
 
 ### 1. Observable은 이벤트를 어떻게 관리하는가? 하나만 사용하고 delegate하는가?
-- subscribe 시점에 addEventListener. delegate은 사용자가 처리해야함.  
+#### Observabel.fromEvent
+- subscribe 할때, addEventListener unsubscribe할때, removeEventListener
+- subscription의 closed가 true되면 unsubscribe 상태임
+- delegate은 사용자가 처리해야함.  
  delegate 사용예 - https://codepen.io/subhaze/pen/redWYy?editors=1010
 
 
-### 2. 자원 해제에 대한 궁금증
-#### Observabel.fromEvent
-- subscribe할때, addEventListener unsubscribe할때, removeEventListener
-- subscription의 closed가 true되면 unsubscribe 상태임
 
 ---------------------
 
