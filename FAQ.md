@@ -1,7 +1,7 @@
 ## FAQ
 
 ### 1. Observable은 이벤트를 어떻게 관리하는가? 하나만 사용하고 delegate하는가?
-#### Observabel.fromEvent
+#### Observable.fromEvent
 - subscribe 할때, addEventListener unsubscribe할때, removeEventListener
 - subscription의 closed가 true되면 unsubscribe 상태임
 - delegate은 사용자가 처리해야함.  
