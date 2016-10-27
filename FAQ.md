@@ -11,7 +11,10 @@
 operator는 모두 Observable을 반환한다. operator가 추가될 때 마다 Observable의 instance가 생성된다.  
 Observable은 `source`에는 이전 Observable를 지정하고, `operator`에는 operator의 instance가 저장된다.  
 lift 함수를 통해 각각의 operator가 연결된다.  
-`즉, Operator를 많이 사용할 수록 instance가 증가한다. 따라서, 가급적 Operator 연결을 줄이는게 메모리를 줄이는 기초가 된다.`
+
+따라서, Observable 객체의 메모리 관리면에서 본다면, 다음과 같이 처리하는게 좋을것 같다.
+- Operator를 많이 사용할 수록 instance가 증가한다. 따라서, 가급적 연결되는 Operator 수를 줄이는게 메모리를 줄이는 기초가 된다
+- Observable을 계속적으로 만드는 함수보다는 기존 Observable의 instance를 유지하고 operator를 필요에 따라 추가해서, 별도의 Observable을 만드는게 메모리상으로는 효과적이다
 
 ```js
 Observable.prototype.lift = function (operator) {
@@ -34,6 +37,7 @@ Rx.Observable.fromEvent(document, 'click')
 ```
 의 경우, 아래와 같은 구조로 연결된다.
 >  [ FromEventObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: TakeOperator ]
+  
 ![](https://cloud.githubusercontent.com/assets/1383952/19774167/16c221fc-9ca7-11e6-97b6-ceb56607ba1e.png)
 
 #### Cold Observable
