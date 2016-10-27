@@ -6,17 +6,11 @@
 - delegate은 사용자가 처리해야함.  
  delegate 사용예 - https://codepen.io/subhaze/pen/redWYy?editors=1010
 
-
 ### 2. Observeable operator를 막 쌓을때, subscribe 하기 전까지 추가한 operator는 쌓여 있는가? 실제로, operator를 많이 써도 상관 없는가?
-operator는 모두 Observable을 반환한다.
-```js
-Rx.Observable.fromEvent(document, 'click')
-.map( x => x.clientX )
-.take(3);
-```
-의 경우,
-아래와 같이 새로운 Observable instance를 생성해서, 이전 Observable를 가리키고 있다.  
->  [ FromEventObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: TakeOperator ]
+
+operator는 모두 Observable을 반환한다. operator가 추가될 때 마다 Observable의 instance가 생성된다.  
+Observable은 `source`에는 이전 Observable를 지정하고, `operator`에는 operator의 instance가 저장된다.  
+lift 함수를 통해 각각의 operator가 연결된다.
 
 ```js
 Observable.prototype.lift = function (operator) {
@@ -28,6 +22,28 @@ Observable.prototype.lift = function (operator) {
 ```
 
 subscribe 호출시에는 뒤에서 선언한 operator부터 확인하면서 처리한다.
+
+
+
+#### Hot Obseravable
+```js
+Rx.Observable.fromEvent(document, 'click')
+.map( x => x.clientX )
+.take(3);
+```
+의 경우, 아래와 같은 구조로 연결된다.
+>  [ FromEventObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: TakeOperator ]
+![](https://cloud.githubusercontent.com/assets/1383952/19774167/16c221fc-9ca7-11e6-97b6-ceb56607ba1e.png)
+
+#### Cold Observable
+```js
+Rx.Observable.of(10, 20, 30).map( x => x * 10 )
+.scan((count, x) => count + x, 0)
+.take(2);
+```
+의 경우, 아래와 같은 구조로 연결된다.
+>  [ ArrayObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: ScanOperator ] - [ source: 이전 Observable, operator: TakeOperator ]  
+![](https://cloud.githubusercontent.com/assets/1383952/19774623/b824a7e4-9ca8-11e6-990f-5b1e81526c3c.png)
 
 
 
