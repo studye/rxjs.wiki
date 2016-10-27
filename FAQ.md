@@ -51,12 +51,26 @@ Rx.Observable.of(10, 20, 30)
 
 
 
+### 3. subscribe를 다 제거(unsubscribe)하면 observable은 **정말로** 멈추는가?
+- take, last 같은 operator에서는 자동으로 unsubscribe 시킴
 
+```js
+TakeSubscriber.prototype._next = function (value) {
+    var total = this.total;
+    var count = ++this.count;
+    if (count <= total) {
+        this.destination.next(value);
+        if (count === total) {
+            this.destination.complete();
+            this.unsubscribe();
+        }
+    }
+};
+```
 
 ---------------------
 
 ### 1. 자원 해제에 대한 궁금증
- - subscribe를 다 제거(dispose)하면 observable은 **정말로** 멈추는가?
  - AsyncSubject는 언제 메모리 해제하는가?
  - 타이머도 여러개 쓰는데 하나인가?
 
