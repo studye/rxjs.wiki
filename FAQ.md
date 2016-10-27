@@ -10,7 +10,8 @@
 
 operator는 모두 Observable을 반환한다. operator가 추가될 때 마다 Observable의 instance가 생성된다.  
 Observable은 `source`에는 이전 Observable를 지정하고, `operator`에는 operator의 instance가 저장된다.  
-lift 함수를 통해 각각의 operator가 연결된다.
+lift 함수를 통해 각각의 operator가 연결된다.  
+`즉, Operator를 많이 사용할 수록 instance가 증가한다. 따라서, 가급적 Operator 연결을 줄이는게 메모리를 줄이는 기초가 된다.`
 
 ```js
 Observable.prototype.lift = function (operator) {
