@@ -60,9 +60,6 @@ Rx.Observable.of(10, 20, 30)
  - AsyncSubject는 언제 메모리 해제하는가?
  - 타이머도 여러개 쓰는데 하나인가?
 
-### 2. Rx.Observable.interval(100).subscribe(x=>//sync call 같이 오래걸리는 일) 을 할 경우는 어떻게 하는가?
- - AsyncScheduler와 같이 Scheduler를 바꿔라!. 자세한것은 `지한`이가...
-
 ### 3. error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
  - 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
 
