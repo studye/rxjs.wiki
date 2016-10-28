@@ -8,13 +8,11 @@
 - [6. Reactive Web Applications with Cycle.js](https://github.com/studye/rxjs/wiki/Chapter-6.-Reactive-Web-Applications-with-Cycle.js) `김병관/10.10`
 
 #### Article
-
 - [Article]() `현성식/10.17`
 - [Article]() `송효종/10.17`
-- [Article. RxJS FAQ](https://github.com/studye/rxjs/wiki/Article-1.-RxJS%EB%A5%BC-%EB%94%94%EB%B2%84%EA%B9%85%ED%95%98%EB%8A%94-%EB%8B%A4%EC%96%91%ED%95%9C-%EB%B0%A9%EB%B2%95) `손찬욱/10.31`
 
 #### FAQ
- - https://github.com/studye/rxjs/wiki/FAQ
+ - [RxJS FAQ](https://github.com/studye/rxjs/wiki/FAQ) `손찬욱/10.31`
 
 #### References
 - [The introduction to Reactive Programming you've been missing](https://gist.github.com/staltz/868e7e9bc2a7b8c1f754)
