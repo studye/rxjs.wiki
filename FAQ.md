@@ -20,6 +20,7 @@ Observable.prototype.lift = function (operator) {
    return observable;
 };
 ```
+https://github.com/ReactiveX/rxjs/blob/master/src/Observable.ts#L67  
 subscribe 호출시에는 뒤에서 선언한 operator부터 확인하면서 처리한다.
 
 
