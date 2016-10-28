@@ -95,12 +95,10 @@ https://github.com/ReactiveX/rxjs/blob/master/src/util/Immediate.ts#L22-L57
 
 ---------------------
 
-### 1. 자원 해제에 대한 궁금증
+### Todo
  - AsyncSubject는 언제 메모리 해제하는가?
- - 타이머도 여러개 쓰는데 하나인가?
-
-### 3. error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
- - 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
-
-### 4. publish 와 share는 정말 같은것인가? 
+ - interval인 경우 source는 어떻게 되는가?
+ - scheduler의 내부 살피기
+ - error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
+   - 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
 
