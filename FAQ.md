@@ -69,6 +69,27 @@ TakeSubscriber.prototype._next = function (value) {
 };
 ```
 
+### 4. Scheduler의 차이
+Rxjs가 scheduler를 기본값으로 제시함. 비동기의 경우 기본적으로 setImmediate을 사용함.  
+setImmediate이 지원되지 않는 환경에서는, 다른 스펙으로 기능을 구현   
+https://github.com/ReactiveX/rxjs/blob/master/src/util/Immediate.ts#L22-L57  
+예) window.postMessage, MessageChannel, setTimeout(fn, 0)
+
+#### 1. null : 동기. `기본 스케줄러`
+ - 유한하고, 작은 수의 메세지인 경우.  
+ - rxjs4에서는 `Immediate Scheduler`
+
+##### 2. Rx.Scheduler.queue : 비동기.
+ - 데이터 크기가 크거나, 무한 개의 메시지인 경우
+ - 예) cache and publishReplay
+ - rxjs4에서는 `CurrentThread Scheduler`
+
+#### 3. Rx.Scheduler.asap : 비동기.
+ - rxjs4에서는 `Default Scheduler`
+
+#### 4. Rx.Scheduler.async : 비동기. timer
+ - 예) bufferTime, debounceTime, delay, auditTime, sampleTime, throttleTime, timeInterval, timeout, timeoutWith, windowTime
+
 ---------------------
 
 ### 1. 자원 해제에 대한 궁금증
