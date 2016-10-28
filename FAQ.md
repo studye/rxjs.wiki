@@ -28,6 +28,9 @@ subscribe 호출시에는 뒤에서 선언한 operator부터 확인하면서 처
 - Operator를 많이 사용할 수록 instance가 증가한다. 따라서, 가급적 연결되는 Operator 수를 줄이는게 메모리를 줄이는 기초가 된다
 - Observable을 계속적으로 만드는 함수보다는 기존 Observable의 instance를 유지하고 operator를 필요에 따라 추가해서, 별도의 Observable을 만드는게 메모리상으로는 효과적이다
 
+> related issue: https://github.com/ReactiveX/rxjs/issues/2090  
+ref: https://groups.google.com/forum/?utm_medium=email&utm_source=footer#!msg/google-chrome-developer-tools/WC8uoblFKfE/9IAHpP26qYsJ
+
 #### Hot Obseravable
 ```js
 Rx.Observable.fromEvent(document, 'click')
