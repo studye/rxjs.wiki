@@ -42,6 +42,7 @@ Rx.Observable.fromEvent(document, 'click')
 ![](https://cloud.githubusercontent.com/assets/1383952/19774167/16c221fc-9ca7-11e6-97b6-ceb56607ba1e.png)
 
 #### Cold Observable
+##### Normal (scheduler : null)
 ```js
 Rx.Observable.of(10, 20, 30)
 .map( x => x * 10 )
@@ -52,7 +53,15 @@ Rx.Observable.of(10, 20, 30)
 >  [ ArrayObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: ScanOperator ] - [ source: 이전 Observable, operator: TakeOperator ]  
 ![](https://cloud.githubusercontent.com/assets/1383952/19774623/b824a7e4-9ca8-11e6-990f-5b1e81526c3c.png)
 
-
+##### Timer (scheduler : AsyncScheduler)
+```js
+return Rx.Observable.interval(1000)
+.map( x => x * 10 )
+.take(3);
+```
+의 경우, 아래와 같은 구조로 연결된다.
+>  [ IntervalObservable ] - [ source: 이전 Observable, operator: MapOperator ] - [ source: 이전 Observable, operator: ScanOperator ] - [ source: 이전 Observable, operator: TakeOperator ]  
+![](https://cloud.githubusercontent.com/assets/1383952/19842162/625706a0-9f59-11e6-99f6-a61c34574316.png)
 
 ### 3. subscribe를 다 제거(unsubscribe)하면 observable은 **정말로** 멈추는가?
 - take, last 같은 operator에서는 자동으로 unsubscribe 시킴
@@ -97,7 +106,6 @@ https://github.com/ReactiveX/rxjs/blob/master/src/util/Immediate.ts#L22-L57
 
 ### Todo
  - AsyncSubject는 언제 메모리 해제하는가?
- - interval인 경우 source는 어떻게 되는가?
  - scheduler의 내부 살피기
  - error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
    - 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
