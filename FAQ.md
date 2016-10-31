@@ -90,23 +90,43 @@ https://github.com/ReactiveX/rxjs/blob/master/src/util/Immediate.ts#L22-L57
  - 유한하고, 작은 수의 메세지인 경우.  
  - rxjs4에서는 `Immediate Scheduler`
 
-##### 2. Rx.Scheduler.queue : 비동기.
- - 데이터 크기가 크거나, 무한 개의 메시지인 경우
- - 예) cache and publishReplay
- - rxjs4에서는 `CurrentThread Scheduler`
+#### 2. Rx.Scheduler.async : 비동기. setTimeout을 사용하지 않고, setInterval을 사용함.
+ - 예) bufferTime, debounceTime, delay, auditTime, sampleTime, throttleTime, timeInterval, timeout, timeoutWith, windowTime
+
+> setTimeout으로 interval을 구현하는 경우, delay가 발생할수 있음.   
+delay값이 변경되지 않은 이상 기존 setInterval을 그대로 재활용함.
+https://github.com/ReactiveX/rxjs/blob/master/src/scheduler/AsyncAction.ts#L40-L58
 
 #### 3. Rx.Scheduler.asap : 비동기.
  - rxjs4에서는 `Default Scheduler`
  - setImmediate을 사용함.  
 
-#### 4. Rx.Scheduler.async : 비동기. timer
- - 예) bufferTime, debounceTime, delay, auditTime, sampleTime, throttleTime, timeInterval, timeout, timeoutWith, windowTime
+#### 4. Rx.Scheduler.queue : 비동기.
+ - 데이터 크기가 크거나, 무한 개의 메시지인 경우
+ - rxjs4에서는 `CurrentThread Scheduler`
 
----------------------
 
-### Todo
- - AsyncSubject는 언제 메모리 해제하는가?
- - scheduler의 내부 살피기
- - error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
-   - 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
+### 5.error가 발생한 다음 이후의 item을 다시 받을수 있는 방법이 있는가?
+ - 기본적으로 에러가 발생하면, unsubscribe 처리함.
+   - https://github.com/ReactiveX/rxjs/blob/master/src/Observable.ts#L141-L142
+ - onErrorResumeNext operator를 이용하면 가능함.
+```js
+var source = Rx.Observable.throw(new Error())
+    .onErrorResumeNext(Rx.Observable.of(42));
 
+var subscription = source.subscribe(
+    function (x) {
+        console.log('Next: ' + x);
+    },
+    function (err) {
+        console.log('Error: ' + err);
+    },
+    function () {
+        console.log('Completed');
+    });
+```
+
+
+
+### 6. 아이템이 [1,2, err, 3,4 ] 일때, 3,4를 다시 받을수 있는 방법은?
+ - ???
