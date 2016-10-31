@@ -103,6 +103,8 @@ https://github.com/ReactiveX/rxjs/blob/master/src/scheduler/AsyncAction.ts#L40-L
 
 #### 4. Rx.Scheduler.queue : 비동기.
  - 데이터 크기가 크거나, 무한 개의 메시지인 경우
+ - delay가 있을 경우에는 AsyncScheduler와 동일.
+ - 차이가 있다면, close된 상태에서도 데이터를 전달해줌 (?)
  - rxjs4에서는 `CurrentThread Scheduler`
 
 
