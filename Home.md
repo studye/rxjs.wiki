@@ -7,10 +7,6 @@
 - [5. Bending Time with Schedulers excerpt](https://github.com/studye/rxjs/wiki/Chapter-5.-Bending-Time-with-Schedulers-excerpt) `김지한/10.10`
 - [6. Reactive Web Applications with Cycle.js](https://github.com/studye/rxjs/wiki/Chapter-6.-Reactive-Web-Applications-with-Cycle.js) `김병관/10.10`
 
-#### Article
-- [Article]() `현성식/10.17`
-- [Article]() `송효종/10.17`
-
 #### FAQ
  - [RxJS FAQ](https://github.com/studye/rxjs/wiki/FAQ) `손찬욱/10.31`
 
